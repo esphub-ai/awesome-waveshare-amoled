@@ -1,0 +1,25 @@
+{
+  "id": "e535b2f3-35cc-43f1-b18a-617d0bd349e5",
+  "name": "ESP32-S3-Touch-AMOLED-2.41 Factory Demo (V2 hardware only)",
+  "description": "Waveshare factory firmware with a touch-driven clock, RGB display test, backlight control, RTC, IMU, battery voltage, microSD and GPIO diagnostics, and Wi-Fi and BLE scanning. V2 hardware only.",
+  "boards": [
+    "waveshare/esp32-s3-touch-amoled-2-41"
+  ],
+  "author_id": "waveshare",
+  "tags": [
+    "factory"
+  ],
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.41/tree/98d8d3aa6f1dbba71cb7845990a64e7ddf511ff6/examples/factory",
+  "images": [
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    },
+    {
+      "file": "images/wifi.png"
+    },
+    {
+      "file": "images/clock.png"
+    }
+  ]
+}

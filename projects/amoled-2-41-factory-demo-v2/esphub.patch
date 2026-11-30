@@ -1,0 +1,216 @@
+--- a/examples/factory/components/user_app/user_app.c
++++ b/examples/factory/components/user_app/user_app.c
+@@ -7,7 +7,7 @@
+ #include "custom.h"
+ #include "esp_timer.h"
+ #include "adc_bsp.h"
+-#include "esp_wifi_bsp.h"
++#include "eh_agent_ext.h"
+ #include "ble_scan_bsp.h"
+ #include "freertos/event_groups.h"
+ #include "esp_log.h"
+@@ -41,7 +41,6 @@
+   TaskEven = xEventGroupCreate();
+   xEventGroupSetBits( TaskEven, (0x01<<2) ); // wifi
+   xEventGroupSetBits( TaskEven, (0x01<<1) ); // ble
+-  nvs_flash_Init();
+   ble_scan_class_init();
+   ble_scan_Init();
+   esp32_gpio_init(); // BAT
+@@ -151,11 +150,9 @@
+     if(mode) // wifi needs to release ble
+     {
+       ble_scan_Deinit();
+-      espwifi_Init();
+     }
+     else
+     {
+-      espwifi_Deinit();
+       ble_scan_Init();
+     }
+     wifi_ble_flag = mode;
+@@ -300,7 +297,7 @@
+   lv_ui *obj = (lv_ui *)pro;
+   char adc_values[15] = {0};
+   char sd_buff[8] = {0};
+-  char qmi_values[20] = {0};
++  char qmi_values[64] = {0};
+   char rtc_values[20] = {0};
+   float acc[3] = {0};
+   float gyro[3] = {0};
+@@ -327,9 +324,9 @@
+       qmi_test = stimes;
+       qmi8658_read_xyz(acc, gyro);
+       //temp = qmi8658_readTemp();
+-      sprintf(qmi_values, "ax:%.2f ay:%.2f az:%.2f", acc[0], acc[1], acc[2]);
++      snprintf(qmi_values, sizeof(qmi_values), "ax:%.2f ay:%.2f az:%.2f", acc[0], acc[1], acc[2]);
+       lv_label_set_text(obj->screen_label_10, qmi_values);
+-      sprintf(qmi_values, "gx:%.2f gy:%.2f gz:%.2f", gyro[0], gyro[1], gyro[2]);
++      snprintf(qmi_values, sizeof(qmi_values), "gx:%.2f gy:%.2f gz:%.2f", gyro[0], gyro[1], gyro[2]);
+       lv_label_set_text(obj->screen_label_16, qmi_values);
+     }
+     if( (stimes - rtc_test) > 4 )
+@@ -401,74 +398,37 @@
+   }
+ }
+ 
++extern bool example_lvgl_lock(int timeout_ms);
++extern void example_lvgl_unlock(void);
++
+ void esp_wifi_scan_w(void *arg)
+ {
+-  lv_ui *wifi_obj = (lv_ui *)arg;
+-  static wifi_ap_record_t recdata;
+-  static uint16_t rec = 0;
+-  static const char *imgbox = NULL;
+-  static lv_obj_t *imte;
+-  static lv_obj_t *label;
+-  for(;;)
+-  {
+-    ulTaskNotifyTake(pdTRUE, portMAX_DELAY); // Wait for task notification
+-    lv_clear_list(wifi_obj->screen_list_1, rec);
+-    ESP_ERROR_CHECK_WITHOUT_ABORT(esp_wifi_scan_start(NULL, true)); // Scan for available APs
+-    ESP_ERROR_CHECK_WITHOUT_ABORT(esp_wifi_scan_get_ap_num(&rec));
+-    if(rec != 0)
+-    {
+-      if(rec > 19)
+-      {
+-        rec = 20;
+-        for(uint8_t i = 0; i<rec; i++)
++  lv_ui *ui = arg;
++  lv_obj_t *list = ui->screen_list_1;
++  static eh_ap_t aps[20];
++
++  for (;;)
++  {
++    ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
++    int count = eh_wifi_scan(aps, sizeof(aps) / sizeof(aps[0]), 20000);
++    if (example_lvgl_lock(-1))
++    {
++      for (int i = 0; i < 20; i++)
++      {
++        lv_obj_t *item = lv_obj_get_child(list, i);
++        if (i < count)
+         {
+-          ESP_ERROR_CHECK_WITHOUT_ABORT(esp_wifi_scan_get_ap_record(&recdata));
+-          imgbox = (const char*)(&(recdata.ssid[0]));
+-          if (imgbox == NULL)
+-            break;
+-          imte = lv_obj_get_child(wifi_obj->screen_list_1, i);
+-          if (imte != NULL)
+-          {
+-            label = lv_obj_get_child(imte, 1);
+-            if(label != NULL)
+-            {
+-              lv_label_set_text(label, imgbox);
+-              lv_obj_clear_flag(imte, LV_OBJ_FLAG_HIDDEN); // Show
+-            }
+-          }
+-          imgbox = NULL;
+-          imte = NULL;
+-          label = NULL;
+-          vTaskDelay(pdMS_TO_TICKS(300));
++          lv_label_set_text(lv_obj_get_child(item, 1), aps[i].ssid);
++          lv_obj_clear_flag(item, LV_OBJ_FLAG_HIDDEN);
+         }
+-        esp_wifi_clear_ap_list();
+-      }
+-      else
+-      {
+-        for(uint8_t i = 0; i<rec; i++)
++        else
+         {
+-          ESP_ERROR_CHECK_WITHOUT_ABORT(esp_wifi_scan_get_ap_record(&recdata));
+-          imgbox = (const char*)(&(recdata.ssid[0]));
+-          if (imgbox == NULL)
+-            break;
+-          imte = lv_obj_get_child(wifi_obj->screen_list_1, i); // Get child object
+-          if (imte != NULL)
+-          {
+-            label = lv_obj_get_child(imte, 1); // Get child child object
+-            if(label != NULL)
+-            {
+-              lv_label_set_text(label, imgbox);
+-              lv_obj_clear_flag(imte, LV_OBJ_FLAG_HIDDEN); // Show
+-            }
+-          }
+-          imgbox = NULL;
+-          imte = NULL;
+-          label = NULL;
+-          vTaskDelay(pdMS_TO_TICKS(100));
++          lv_obj_add_flag(item, LV_OBJ_FLAG_HIDDEN);
+         }
+       }
+-    }
+-    xEventGroupSetBits( TaskEven, (0x01<<2) );
++      example_lvgl_unlock();
++    }
++    xEventGroupSetBits(TaskEven, (0x01 << 2));
+   }
+ }
+ 
+--- a/examples/factory/components/user_app/CMakeLists.txt
++++ b/examples/factory/components/user_app/CMakeLists.txt
+@@ -1,4 +1,4 @@
+ idf_component_register(
+   SRCS "user_app.c"
+-  PRIV_REQUIRES sd_card_bsp lvgl ui_bsp adc_bsp esp_wifi_bsp ble_scan_bsp gpio_bsp button_bsp
++  PRIV_REQUIRES sd_card_bsp lvgl ui_bsp adc_bsp eh_agent esp_timer ble_scan_bsp gpio_bsp button_bsp
+   INCLUDE_DIRS "./")
+--- a/examples/factory/main/example_qspi_with_ram.c
++++ b/examples/factory/main/example_qspi_with_ram.c
+@@ -12,7 +12,6 @@
+ #include "esp_err.h"
+ #include "esp_log.h"
+ 
+-#include "esp_wifi_bsp.h"
+ #include "i2c_bsp.h"
+ #include "gpio_bsp.h"
+ 
+@@ -237,7 +236,7 @@
+     lv_tick_inc(EXAMPLE_LVGL_TICK_PERIOD_MS);
+ }
+ 
+-static bool example_lvgl_lock(int timeout_ms)
++bool example_lvgl_lock(int timeout_ms)
+ {
+     assert(lvgl_mux && "bsp_display_start must be called first");
+ 
+@@ -245,7 +244,7 @@
+     return xSemaphoreTake(lvgl_mux, timeout_ticks) == pdTRUE;
+ }
+ 
+-static void example_lvgl_unlock(void)
++void example_lvgl_unlock(void)
+ {
+     assert(lvgl_mux && "bsp_display_start must be called first");
+     xSemaphoreGive(lvgl_mux);
+--- a/examples/factory/components/ui_bsp/CMakeLists.txt
++++ b/examples/factory/components/ui_bsp/CMakeLists.txt
+@@ -1,5 +1,5 @@
+ file(GLOB_RECURSE scrld ./*.c)
+ idf_component_register(
+   SRCS ${scrld}
+-  REQUIRES lvgl esp_wifi_bsp adc_bsp sd_card_bsp qmi8658c pcf85063
++  REQUIRES lvgl adc_bsp sd_card_bsp qmi8658c pcf85063
+   INCLUDE_DIRS "custom" "generated" "generated/guider_customer_fonts")
+--- a/examples/factory/components/sd_card_bsp/sd_card_bsp.c
++++ b/examples/factory/components/sd_card_bsp/sd_card_bsp.c
+@@ -31,7 +31,7 @@
+   #ifdef SDMMC_U
+     esp_vfs_fat_sdmmc_mount_config_t mount_config = 
+     {
+-      .format_if_mount_failed = true,     // If mounting fails, create a partition table and format the SD card
++      .format_if_mount_failed = false,
+       .max_files = 5,                     // Maximum number of open files
+       .allocation_unit_size = 512,        // Similar to sector size
+       .disk_status_check_enable = 1,
+@@ -57,7 +57,7 @@
+   #ifndef SDMMC_U
+     esp_vfs_fat_sdmmc_mount_config_t mount_config = 
+     {
+-      .format_if_mount_failed = true,    // If mounting fails, create a partition table and format the SD card
++      .format_if_mount_failed = false,
+       .max_files = 5,                    // Maximum number of open files
+       .allocation_unit_size = 512        // Similar to sector size
+     };
