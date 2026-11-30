@@ -9,5 +9,14 @@
     "factory"
   ],
   "author_id": "waveshare",
-  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.8/tree/01fd3200370a4417b257e8a4c185a04ef931342a/firmware/brookesia/v2"
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.8/tree/01fd3200370a4417b257e8a4c185a04ef931342a/firmware/brookesia/v2",
+  "images": [
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    },
+    {
+      "file": "images/calculator.png"
+    }
+  ]
 }
