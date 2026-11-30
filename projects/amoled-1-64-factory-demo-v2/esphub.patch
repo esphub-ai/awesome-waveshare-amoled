@@ -1,0 +1,191 @@
+--- a/ESP-IDF/07_FactoryProgram/components/user_app/user_app.c
++++ b/ESP-IDF/07_FactoryProgram/components/user_app/user_app.c
+@@ -7,7 +7,7 @@
+ #include "custom.h"
+ #include "esp_timer.h"
+ #include "adc_bsp.h"
+-#include "esp_wifi_bsp.h"
++#include "eh_agent_ext.h"
+ #include "ble_scan_bsp.h"
+ #include "freertos/event_groups.h"
+ #include "qmi8658c.h"
+@@ -39,7 +39,6 @@
+   xEventGroupSetBits( TaskEven,(0x01<<1) ); //ble
+   SD_card_Init();
+   adc_bsp_init();
+-  nvs_flash_Init();
+   ble_scan_class_init();
+   ble_scan_Init();
+   setup_ui(&guider_ui);
+@@ -281,11 +280,9 @@
+     if(mode) //wifi 需要释放ble
+     {
+       ble_scan_Deinit();
+-      espwifi_Init();
+     }
+     else
+     {
+-      espwifi_Deinit();
+       ble_scan_Init();
+     }
+     wifi_ble_flag = mode;
+@@ -314,76 +311,35 @@
+   lv_obj_add_flag(ui->screen_carousel_1,LV_OBJ_FLAG_SCROLLABLE); //可点击
+   vTaskDelete(NULL); //删除任务
+ }
++extern bool example_lvgl_lock(int timeout_ms);
++extern void example_lvgl_unlock(void);
++
+ void esp_wifi_scan_w(void *arg)
+ {
+-  lv_ui *wifi_obj = (lv_ui *)arg;
+-	static wifi_ap_record_t recdata;
+-  static uint16_t rec = 0;
+-	static const char *imgbox = NULL;
+-	static lv_obj_t *imte;
+-	static lv_obj_t *label;
+-  for(;;)
+-  {
+-    ulTaskNotifyTake(pdTRUE,portMAX_DELAY);                                      //等待任务通知
+-    lv_stop_roll(wifi_obj->screen_list_2,rec,1);
+-		lv_clear_list(wifi_obj->screen_list_2,rec);
+-    lv_stop_roll(wifi_obj->screen_list_2,rec,0);
+-    ESP_ERROR_CHECK_WITHOUT_ABORT(esp_wifi_scan_start(NULL,true));               //扫描可用AP
+-    ESP_ERROR_CHECK_WITHOUT_ABORT(esp_wifi_scan_get_ap_num(&rec));
+-    if(rec != 0)
+-    {
+-			if(rec > 20)
+-			{
+-				rec = 21;
+-				for(uint8_t i = 0; i<rec; i++)
+-      	{
+-      	  ESP_ERROR_CHECK_WITHOUT_ABORT(esp_wifi_scan_get_ap_record(&recdata));
+-					imgbox = (const char*)(&(recdata.ssid[0]));
+-					if (imgbox == NULL)
+-					break;
+-					imte = lv_obj_get_child(wifi_obj->screen_list_2,i);
+-					if (imte != NULL)
+-					{
+-						label = lv_obj_get_child(imte,1);
+-						if(label != NULL)
+-            {
+-    					lv_label_set_text(label,imgbox);
+-							lv_obj_clear_flag(imte,LV_OBJ_FLAG_HIDDEN);    //显示
+-						}
+-					}
+-					imgbox = NULL;
+-					imte = NULL;
+-					label = NULL;
+-					vTaskDelay(pdMS_TO_TICKS(300));
+-      	}
+-				esp_wifi_clear_ap_list();
+-			}
+-			else
+-			{
+-      	for(uint8_t i = 0; i<rec; i++)
+-      	{
+-      	  ESP_ERROR_CHECK_WITHOUT_ABORT(esp_wifi_scan_get_ap_record(&recdata));
+-					imgbox = (const char*)(&(recdata.ssid[0]));
+-					if (imgbox == NULL)
+-					break;
+-					imte = lv_obj_get_child(wifi_obj->screen_list_2,i); //获取子对象
+-					if (imte != NULL)
+-					{
+-						label = lv_obj_get_child(imte,1); //获取子子对象
+-						if(label != NULL)
+-            {
+-    					lv_label_set_text(label,imgbox);
+-							lv_obj_clear_flag(imte,LV_OBJ_FLAG_HIDDEN);    //显示
+-						}
+-					}
+-					imgbox = NULL;
+-					imte = NULL;
+-					label = NULL;
+-					vTaskDelay(pdMS_TO_TICKS(100));
+-      	}
+-			}
+-    }
+-    xEventGroupSetBits( TaskEven,(0x01<<2) );
++  lv_ui *ui = arg;
++  static eh_ap_t aps[21];
++  for (;;)
++  {
++    ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
++    int count = eh_wifi_scan(aps, 21, 10000);
++    if (example_lvgl_lock(-1))
++    {
++      for (int i = 0; i < 21; i++)
++      {
++        lv_obj_t *item = lv_obj_get_child(ui->screen_list_2, i);
++        if (i < count)
++        {
++          lv_label_set_text(lv_obj_get_child(item, 1), aps[i].ssid);
++          lv_obj_clear_flag(item, LV_OBJ_FLAG_HIDDEN);
++        }
++        else
++        {
++          lv_obj_add_flag(item, LV_OBJ_FLAG_HIDDEN);
++        }
++      }
++      example_lvgl_unlock();
++    }
++    xEventGroupSetBits(TaskEven, 0x01 << 2);
+   }
+ }
+ void esp_ble_scan_w(void *arg)
+--- a/ESP-IDF/07_FactoryProgram/components/user_app/CMakeLists.txt
++++ b/ESP-IDF/07_FactoryProgram/components/user_app/CMakeLists.txt
+@@ -1,4 +1,4 @@
+ idf_component_register(
+   SRCS "user_app.c"
+-  PRIV_REQUIRES sd_card_bsp lvgl ui_bsp adc_bsp esp_wifi_bsp ble_scan_bsp qmi8658c
++  PRIV_REQUIRES sd_card_bsp lvgl ui_bsp adc_bsp eh_agent ble_scan_bsp qmi8658c esp_timer
+   INCLUDE_DIRS "./")
+--- a/ESP-IDF/07_FactoryProgram/main/main.c
++++ b/ESP-IDF/07_FactoryProgram/main/main.c
+@@ -2,6 +2,8 @@
+
+ #include "freertos/FreeRTOS.h"
+ #include "freertos/task.h"
++#include "freertos/semphr.h"
++#include "esp_heap_caps.h"
+ #include "driver/gpio.h"
+ #include "driver/i2c.h"
+ #include "driver/spi_master.h"
+@@ -13,7 +15,6 @@
+ #include "esp_log.h"
+
+ #include "lvgl.h"
+-#include "lv_demos.h"
+ #include "esp_lcd_sh8601.h"
+ #include "i2c_bsp.h"
+ #include "touch_bsp.h"
+@@ -153,7 +154,7 @@
+     lv_tick_inc(EXAMPLE_LVGL_TICK_PERIOD_MS);
+ }
+
+-static bool example_lvgl_lock(int timeout_ms)
++bool example_lvgl_lock(int timeout_ms)
+ {
+     assert(lvgl_mux && "bsp_display_start must be called first");
+
+@@ -161,7 +162,7 @@
+     return xSemaphoreTake(lvgl_mux, timeout_ticks) == pdTRUE;
+ }
+
+-static void example_lvgl_unlock(void)
++void example_lvgl_unlock(void)
+ {
+     assert(lvgl_mux && "bsp_display_start must be called first");
+     xSemaphoreGive(lvgl_mux);
+--- a/ESP-IDF/07_FactoryProgram/components/sd_card_bsp/sd_card_bsp.c
++++ b/ESP-IDF/07_FactoryProgram/components/sd_card_bsp/sd_card_bsp.c
+@@ -78,7 +78,7 @@
+     printf("path:Write Wrong path\n");
+     return ESP_ERR_NOT_FOUND;
+   }
+-  fprintf(f, data); //写入
++  fputs(data, f); //写入
+   fclose(f);
+   return ESP_OK;
+ }
