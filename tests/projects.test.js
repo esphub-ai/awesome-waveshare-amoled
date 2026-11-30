@@ -79,7 +79,7 @@ test("repository passes full manifest and entrypoint validation", async () => {
     }
     assert.equal(p.repo_path, `projects/${p.slug}`);
   }
-  assert.equal(totalTargets, 7);
+  assert.equal(totalTargets, 8);
 });
 
 test("detectImageContentType checks magic headers and extensions", () => {

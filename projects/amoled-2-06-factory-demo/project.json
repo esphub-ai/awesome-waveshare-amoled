@@ -9,5 +9,17 @@
     "factory"
   ],
   "author_id": "waveshare",
-  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.06/tree/3de8684cc3b27a8b6aa920157ecf399287528181/examples/factory"
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.06/tree/3de8684cc3b27a8b6aa920157ecf399287528181/examples/factory",
+  "images": [
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    },
+    {
+      "file": "images/settings.png"
+    },
+    {
+      "file": "images/calculator.png"
+    }
+  ]
 }
