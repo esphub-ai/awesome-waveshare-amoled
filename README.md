@@ -16,7 +16,7 @@ EspHub projects and firmware examples for Waveshare ESP32 AMOLED series.
 - `waveshare/esp32-s3-touch-amoled-2-16`
 - `waveshare/esp32-s3-touch-amoled-2-41`
 
-## Projects (7)
+## Projects (8)
 
 | Slug | Name | Boards |
 | --- | --- | --- |
