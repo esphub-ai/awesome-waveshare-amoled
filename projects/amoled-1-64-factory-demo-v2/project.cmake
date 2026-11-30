@@ -13,5 +13,3 @@ set(waveshare_164_factory_dir "${waveshare_164_factory_SOURCE_DIR}/ESP-IDF/07_Fa
 foreach(component adc_bsp ble_scan_bsp esp_touch i2c_bsp lvgl qmi8658c sd_card_bsp ui_bsp user_app)
     list(APPEND EXTRA_COMPONENT_DIRS "${waveshare_164_factory_dir}/components/${component}")
 endforeach()
-
-list(APPEND EH_PROJECT_PRIV_REQUIRES lvgl i2c_bsp esp_touch user_app)
