@@ -1,0 +1,8 @@
+set(factory_main "${factory}/main/main.cpp")
+target_sources(${COMPONENT_LIB} PRIVATE "${factory_main}")
+target_include_directories(${COMPONENT_LIB} PUBLIC "${factory}/main")
+set_source_files_properties("${factory_main}" PROPERTIES COMPILE_DEFINITIONS "app_main=waveshare_factory_main")
+foreach(component lvgl lvgl_port_bsp user_app)
+    idf_component_get_property(factory_library ${component} COMPONENT_LIB)
+    target_link_libraries(${COMPONENT_LIB} PRIVATE ${factory_library})
+endforeach()
