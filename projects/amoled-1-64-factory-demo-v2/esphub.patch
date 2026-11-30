@@ -144,7 +144,7 @@
 --- a/ESP-IDF/07_FactoryProgram/main/main.c
 +++ b/ESP-IDF/07_FactoryProgram/main/main.c
 @@ -2,6 +2,8 @@
- 
+
  #include "freertos/FreeRTOS.h"
  #include "freertos/task.h"
 +#include "freertos/semphr.h"
@@ -154,7 +154,7 @@
  #include "driver/spi_master.h"
 @@ -13,7 +15,6 @@
  #include "esp_log.h"
- 
+
  #include "lvgl.h"
 -#include "lv_demos.h"
  #include "esp_lcd_sh8601.h"
@@ -163,16 +163,16 @@
 @@ -153,7 +154,7 @@
      lv_tick_inc(EXAMPLE_LVGL_TICK_PERIOD_MS);
  }
- 
+
 -static bool example_lvgl_lock(int timeout_ms)
 +bool example_lvgl_lock(int timeout_ms)
  {
      assert(lvgl_mux && "bsp_display_start must be called first");
- 
+
 @@ -161,7 +162,7 @@
      return xSemaphoreTake(lvgl_mux, timeout_ticks) == pdTRUE;
  }
- 
+
 -static void example_lvgl_unlock(void)
 +void example_lvgl_unlock(void)
  {
