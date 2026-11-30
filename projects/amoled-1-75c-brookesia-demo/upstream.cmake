@@ -18,6 +18,7 @@ function(eh_configure_upstream_targets)
     idf_component_get_property(main_library main COMPONENT_LIB)
     set(entry "${brookesia_example}/main/main.cpp")
     target_sources(${main_library} PRIVATE "${entry}")
+    target_link_libraries(${main_library} PRIVATE idf::brookesia_core)
     set_source_files_properties("${entry}" TARGET_DIRECTORY ${main_library}
         PROPERTIES COMPILE_DEFINITIONS "app_main=waveshare_brookesia_main")
     target_compile_options(${main_library} PRIVATE -Wno-missing-field-initializers)
