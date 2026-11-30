@@ -19,3 +19,6 @@ function(eh_configure_upstream_targets)
         target_compile_options(__idf_espressif__mcp-c-sdk PRIVATE -Wno-error=stringop-truncation)
     endif()
 endfunction()
+
+# IDF creates the app and managed component targets after this hook runs.
+cmake_language(DEFER CALL eh_configure_upstream_targets)
