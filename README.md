@@ -16,13 +16,14 @@ EspHub projects and firmware examples for Waveshare ESP32 AMOLED series.
 - `waveshare/esp32-s3-touch-amoled-2-16`
 - `waveshare/esp32-s3-touch-amoled-2-41`
 
-## Projects (16)
+## Projects (17)
 
 | Slug | Name | Boards |
 | --- | --- | --- |
 | `amoled-1-32-factory-demo` | ESP32-S3-Touch-AMOLED-1.32 Factory Demo | `waveshare/esp32-s3-touch-amoled-1-32` |
 | `amoled-1-43-factory-demo` | ESP32-S3-Touch-AMOLED-1.43 Factory Demo | `waveshare/esp32-s3-touch-amoled-1-43` |
 | `amoled-1-43-hello-display` | ESP32-S3-Touch-AMOLED-1.43 Hello Display | `waveshare/esp32-s3-touch-amoled-1-43` |
+| `amoled-1-43c-factory-demo` | ESP32-S3-Touch-AMOLED-1.43C Factory Demo | `waveshare/esp32-s3-touch-amoled-1-43c` |
 | `amoled-1-64-factory-demo-v2` | ESP32-S3-Touch-AMOLED-1.64 Factory Demo (V2) | `waveshare/esp32-s3-touch-amoled-1-64` |
 | `amoled-1-64-hello-display-v1` | ESP32-S3-Touch-AMOLED-1.64 Hello Display (v1) | `waveshare/esp32-s3-touch-amoled-1-64` |
 | `amoled-1-75c-brookesia-demo` | ESP32-S3-Touch-AMOLED-1.75C Brookesia Demo | `waveshare/esp32-s3-touch-amoled-1-75c` |
@@ -69,4 +70,3 @@ By default a project gets one application slot and a LittleFS `data` partition: 
 
 | Board | Candidate | Status |
 | --- | --- | --- |
-| ESP32-S3-Touch-AMOLED-1.43C | factory | The vendor app image is 6,270,704 bytes. The 8 MB board has 6,160,384 bytes in its mutable tail, leaving a maximum 5,111,808-byte app slot with the vendor's 1 MiB model partition. [Vendor image](https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.43C/blob/8cea11ddae6167dd591d1f5465fd7b615080360f/firmware/ESP32-S3-Touch-AMOLED-1.43C_FactoryOnly_20261027.bin) · [Vendor partition table](https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.43C/blob/8cea11ddae6167dd591d1f5465fd7b615080360f/examples/factory/partitions.csv) |
