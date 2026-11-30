@@ -21,8 +21,12 @@ if(NOT "${_eh_agent_dir_name}" STREQUAL "eh_agent")
 endif()
 
 set(EXTRA_COMPONENT_DIRS "${EH_AGENT_DIR}")
+include("${EH_PROJECT_DIR}/upstream.cmake" OPTIONAL)
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(${EH_APP_NAME})
+if(COMMAND eh_configure_upstream_targets)
+    eh_configure_upstream_targets()
+endif()
 
 if(EH_M5_BOARD_ID)
     foreach(component m5stack__m5gfx m5stack__m5unified main)
