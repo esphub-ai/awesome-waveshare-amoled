@@ -16,7 +16,7 @@ EspHub projects and firmware examples for Waveshare ESP32 AMOLED series.
 - `waveshare/esp32-s3-touch-amoled-2-16`
 - `waveshare/esp32-s3-touch-amoled-2-41`
 
-## Projects (12)
+## Projects (14)
 
 | Slug | Name | Boards |
 | --- | --- | --- |
@@ -25,9 +25,11 @@ EspHub projects and firmware examples for Waveshare ESP32 AMOLED series.
 | `amoled-1-43-hello-display` | ESP32-S3-Touch-AMOLED-1.43 Hello Display | `waveshare/esp32-s3-touch-amoled-1-43` |
 | `amoled-1-64-factory-demo-v2` | ESP32-S3-Touch-AMOLED-1.64 Factory Demo (V2) | `waveshare/esp32-s3-touch-amoled-1-64` |
 | `amoled-1-64-hello-display-v1` | ESP32-S3-Touch-AMOLED-1.64 Hello Display (v1) | `waveshare/esp32-s3-touch-amoled-1-64` |
+| `amoled-1-75c-brookesia-demo` | ESP32-S3-Touch-AMOLED-1.75C Brookesia Demo | `waveshare/esp32-s3-touch-amoled-1-75c` |
 | `amoled-1-8-factory-demo-v1` | ESP32-S3-Touch-AMOLED-1.8 Factory Demo (v1) | `waveshare/esp32-s3-touch-amoled-1-8` |
 | `amoled-1-8-factory-demo-v2` | ESP32-S3-Touch-AMOLED-1.8 Factory Demo (v2) | `waveshare/esp32-s3-touch-amoled-1-8` |
 | `amoled-1-91-factory-demo` | ESP32-S3-AMOLED-1.91 Factory Demo | `waveshare/esp32-s3-amoled-1-91` |
+| `amoled-2-16-brookesia-demo` | ESP32-S3-Touch-AMOLED-2.16 Brookesia Demo | `waveshare/esp32-s3-touch-amoled-2-16` |
 | `amoled-2-41-factory-demo-v2` | ESP32-S3-Touch-AMOLED-2.41 Factory Demo (V2 hardware only) | `waveshare/esp32-s3-touch-amoled-2-41` |
 | `amoled-2-41-hello-display-v1` | ESP32-S3-Touch-AMOLED-2.41 Hello Display (v1) | `waveshare/esp32-s3-touch-amoled-2-41` |
 | `i2c-device` | Waveshare ESP32 AMOLED I2C Device Scan | `waveshare/esp32-s3-touch-amoled-1-43`, `waveshare/esp32-s3-touch-amoled-1-64` |
