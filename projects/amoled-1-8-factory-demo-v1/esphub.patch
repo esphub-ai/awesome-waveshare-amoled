@@ -1,0 +1,138 @@
+--- a/firmware/brookesia/main/main.cpp
++++ b/firmware/brookesia/main/main.cpp
+@@ -13,7 +13,6 @@
+ #include "esp_brookesia.hpp"
+ #include "esp_err.h"
+ #include "esp_log.h"
+-#include "nvs_flash.h"
+ 
+ #include "Clock.hpp"
+ #include "Drawpanel.hpp"
+@@ -60,18 +59,6 @@
+         .task_stack_caps = MALLOC_CAP_INTERNAL | MALLOC_CAP_DEFAULT,    \
+         .timer_period_ms = 5,                                           \
+     }
+-
+-esp_err_t init_nvs()
+-{
+-    esp_err_t result = nvs_flash_init();
+-    if (result == ESP_ERR_NVS_NO_FREE_PAGES || result == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+-        result = nvs_flash_erase();
+-        if (result == ESP_OK) {
+-            result = nvs_flash_init();
+-        }
+-    }
+-    return result;
+-}
+ 
+ void update_status_bar_clock(lv_timer_t *timer)
+ {
+@@ -204,8 +191,6 @@
+     }
+     bsp_display_unlock();
+ 
+-    ESP_UTILS_CHECK_ERROR_EXIT(init_nvs(), "Initialize NVS failed");
+-
+     // Bring the Wi-Fi stack up here, while the internal heap is still one large
+     // unbroken block. esp_wifi_init() allocates its static RX pool as a single
+     // contiguous chunk of DMA-capable internal RAM; if the launcher and its
+--- a/firmware/brookesia/components/system_status/system_status.cpp
++++ b/firmware/brookesia/components/system_status/system_status.cpp
+@@ -5,6 +5,9 @@
+  */
+ 
+ #include "system_status.hpp"
++#include "eh_agent.h"
++
++#include <cstring>
+ 
+ #include <algorithm>
+ #include <atomic>
+@@ -696,7 +699,7 @@
+ 
+     esp_err_t loadWifiEnabled(bool &enabled) const
+     {
+-        enabled = false;
++        enabled = eh_wifi_list(nullptr, 0) > 0;
+         nvs_handle_t handle = 0;
+         esp_err_t result = nvs_open(WIFI_NVS_NAMESPACE, NVS_READONLY, &handle);
+         if (result == ESP_ERR_NVS_NOT_FOUND) {
+@@ -902,6 +905,22 @@
+     if (result != ESP_OK && result != ESP_ERR_WIFI_INIT_STATE) {
+         return result;
+     }
++    // The upstream Wi-Fi driver stores one station configuration. Import the
++    // most recent EspHub network when this firmware has no saved station.
++    wifi_config_t station = {};
++    if (esp_wifi_get_config(WIFI_IF_STA, &station) == ESP_OK && station.sta.ssid[0] == 0) {
++        eh_wifi_config_t saved = {};
++        if (eh_wifi_list(&saved, 1) > 0) {
++            std::memcpy(station.sta.ssid, saved.ssid, sizeof(station.sta.ssid));
++            std::memcpy(station.sta.password, saved.password, sizeof(station.sta.password));
++            result = esp_wifi_set_config(WIFI_IF_STA, &station);
++            memset(&saved, 0, sizeof(saved));
++            memset(&station, 0, sizeof(station));
++            if (result != ESP_OK) {
++                ESP_LOGW(TAG, "Import EspHub Wi-Fi configuration failed: %s", esp_err_to_name(result));
++            }
++        }
++    }
+     return ESP_OK;
+ }
+ 
+--- a/firmware/brookesia/components/system_status/CMakeLists.txt
++++ b/firmware/brookesia/components/system_status/CMakeLists.txt
+@@ -2,6 +2,7 @@
+     SRCS "system_status.cpp"
+     INCLUDE_DIRS "include"
+     REQUIRES
++        eh_agent
+         brookesia_core
+         esp32_s3_touch_amoled_1_8
+         esp_driver_i2c
+--- a/firmware/brookesia/original/main/CMakeLists.txt
++++ b/firmware/brookesia/original/main/CMakeLists.txt
+@@ -1,7 +1,8 @@
+ idf_component_register(
+-    SRCS "../../main/main.cpp"
+-    INCLUDE_DIRS "../../main"
++    SRCS "${CMAKE_CURRENT_LIST_DIR}/../../main/main.cpp" "${EH_WRAPPER}"
++    INCLUDE_DIRS "${CMAKE_CURRENT_LIST_DIR}/../../main"
+     REQUIRES
++        eh_agent
+         brookesia_app_calculator
+         bsp_extra
+         Clock
+@@ -19,6 +20,9 @@
+         storage_service
+         system_status
+ )
++
++set_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/../../main/main.cpp"
++    PROPERTIES COMPILE_DEFINITIONS "app_main=waveshare_amoled_18_main")
+ 
+ target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-missing-field-initializers)
+ 
+--- a/firmware/brookesia/v2/main/CMakeLists.txt
++++ b/firmware/brookesia/v2/main/CMakeLists.txt
+@@ -1,7 +1,8 @@
+ idf_component_register(
+-    SRCS "../../main/main.cpp"
+-    INCLUDE_DIRS "../../main"
++    SRCS "${CMAKE_CURRENT_LIST_DIR}/../../main/main.cpp" "${EH_WRAPPER}"
++    INCLUDE_DIRS "${CMAKE_CURRENT_LIST_DIR}/../../main"
+     REQUIRES
++        eh_agent
+         brookesia_app_calculator
+         bsp_extra
+         Clock
+@@ -19,6 +20,9 @@
+         storage_service
+         system_status
+ )
++
++set_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/../../main/main.cpp"
++    PROPERTIES COMPILE_DEFINITIONS "app_main=waveshare_amoled_18_main")
+ 
+ target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-missing-field-initializers)
+ 
