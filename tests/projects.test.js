@@ -57,6 +57,7 @@ test("repository passes full manifest and entrypoint validation", async () => {
   const { sdk, projects } = await validateRepo();
   assert.match(sdk.tag, /^v\d+\.\d+\.\d+/);
   const expectedSlugs = [
+    "amoled-1-32-factory-demo",
     "amoled-1-43-hello-display",
     "amoled-1-64-hello-display-v1",
     "amoled-1-91-factory-demo",
@@ -78,7 +79,7 @@ test("repository passes full manifest and entrypoint validation", async () => {
     }
     assert.equal(p.repo_path, `projects/${p.slug}`);
   }
-  assert.equal(totalTargets, 7);
+  assert.equal(totalTargets, 8);
 });
 
 test("detectImageContentType checks magic headers and extensions", () => {

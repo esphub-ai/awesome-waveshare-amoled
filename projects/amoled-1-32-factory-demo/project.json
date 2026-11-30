@@ -1,0 +1,28 @@
+{
+  "id": "b4929c97-de8e-4822-9aed-1277eb054f8c",
+  "name": "ESP32-S3-Touch-AMOLED-1.32 Factory Demo",
+  "description": "Waveshare's factory test firmware with an RGB display test, hardware diagnostics and Wi-Fi scan count, brightness and touch tests, microphone loopback, and playback of the bundled audio sample.",
+  "boards": [
+    "waveshare/esp32-s3-touch-amoled-1-32"
+  ],
+  "tags": [
+    "factory"
+  ],
+  "author_id": "waveshare",
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.32/tree/6a61e11d24bfab5686181e34ca7dee3e55e774d2/Example/ESP-IDF/08_FactoryProgram",
+  "images": [
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    },
+    {
+      "file": "images/backlight.png"
+    },
+    {
+      "file": "images/touch.png"
+    },
+    {
+      "file": "images/panel.png"
+    }
+  ]
+}
