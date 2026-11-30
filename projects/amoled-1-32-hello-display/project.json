@@ -8,5 +8,11 @@
   "tags": [
     "example"
   ],
-  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.32/blob/6a61e11d24bfab5686181e34ca7dee3e55e774d2/Example/Arduino/06_LVGL_V8_Test/06_LVGL_V8_Test.ino"
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.32/blob/6a61e11d24bfab5686181e34ca7dee3e55e774d2/Example/Arduino/06_LVGL_V8_Test/06_LVGL_V8_Test.ino",
+  "images": [
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    }
+  ]
 }
