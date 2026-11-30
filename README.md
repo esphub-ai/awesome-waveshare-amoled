@@ -35,3 +35,21 @@ Hold the listed button while powering on the board. Keep it pressed until the ap
 | `waveshare/esp32-s3-touch-amoled-2-16` | GPIO18 Button |
 
 For an in-app **Return to EspHub Bootloader** action, include `eh_agent.h` and call `eh_enter_bootloader()` after `eh_agent_start()` succeeds. The device restarts on success. If the call returns an error, report it in the application.
+
+## Custom Partition Layouts
+
+By default a project gets one application slot and a LittleFS `data` partition: 4 MiB on 8 MB boards and 8 MiB on 16 MB and 32 MB boards. A project that needs larger firmware or extra data partitions (speech models, assets, SPIFFS or FAT images) adds `projects/<slug>/partitions.json`:
+
+```json
+{
+  "app_slot_size": 6291456,
+  "partitions": [
+    { "label": "model", "type": "data", "subtype": "spiffs", "size": 1048576, "image": true },
+    { "label": "storage", "type": "data", "subtype": "spiffs", "size": 6291456, "image": true }
+  ]
+}
+```
+
+- The mutable tail starts at `0x220000`, after the two EspHub Bootloader slots. It holds the `app` slot (`app_slot_size`, a multiple of 64 KiB) followed by up to 15 data partitions in the listed order (sizes are multiples of 4 KiB). The total must fit the smallest declared board: 5.875 MiB on 8 MB, 13.875 MiB on 16 MB and 29.875 MiB on 32 MB boards.
+- With a custom layout there is no default `data` partition; declare one if the firmware needs it.
+- `"image": true` ships the partition contents with each release. The build runs `idf.py build` and takes the image registered at the partition's offset in `flasher_args.json`, so generate it with `FLASH_IN_PROJECT` (for example `spiffs_create_partition_image(storage <dir> FLASH_IN_PROJECT)`). EspHub writes it as a raw partition image when it installs the release. Partitions without an image start empty.
