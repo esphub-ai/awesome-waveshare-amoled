@@ -37,3 +37,13 @@ EspHub projects and firmware examples for Waveshare ESP32 AMOLED series.
 | `i2c-device` | Waveshare ESP32 AMOLED I2C Device Scan | `waveshare/esp32-s3-touch-amoled-1-43`, `waveshare/esp32-s3-touch-amoled-1-64` |
 | `amoled-1-8-rtc-clock` | ESP32-S3-Touch-AMOLED-1.8 RTC Clock | `waveshare/esp32-s3-touch-amoled-1-8` |
 | `amoled-2-41-rtc-clock` | ESP32-S3-Touch-AMOLED-2.41 RTC Clock | `waveshare/esp32-s3-touch-amoled-2-41` |
+
+## Return to EspHub Bootloader
+
+Hold the listed button while powering on the board. Keep it pressed until the application samples it at startup.
+
+| Board | Button |
+|---|---|
+| `waveshare/esp32-s3-touch-amoled-2-16` | GPIO18 Button |
+
+For an in-app **Return to EspHub Bootloader** action, include `eh_agent.h` and call `eh_enter_bootloader()` after `eh_agent_start()` succeeds. The device restarts on success. If the call returns an error, report it in the application.
