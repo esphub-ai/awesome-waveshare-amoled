@@ -1,0 +1,15 @@
+--- a/examples/esp-idf/03_esp-brookesia/components/brookesia_app_squareline_demo/idf_component.yml
++++ b/examples/esp-idf/03_esp-brookesia/components/brookesia_app_squareline_demo/idf_component.yml
+@@ -1,4 +1 @@
+ version: 0.6.0
+-dependencies:
+-  brookesia_core:
+-    public: true
+--- a/examples/esp-idf/03_esp-brookesia/components/brookesia_app_squareline_demo/CMakeLists.txt
++++ b/examples/esp-idf/03_esp-brookesia/components/brookesia_app_squareline_demo/CMakeLists.txt
+@@ -7,4 +7,5 @@
+     SRCS  ${PROJ_SRCS_C} ${PROJ_SRCS_CPP}
+     INCLUDE_DIRS ${PROJ_SRC}
++    REQUIRES brookesia_core
+     WHOLE_ARCHIVE
+ )
