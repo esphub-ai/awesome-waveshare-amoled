@@ -2,6 +2,7 @@ include(FetchContent)
 FetchContent_Declare(waveshare_amoled_175
     URL https://codeload.github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.75/tar.gz/54816190c194c3a9cf612f85063899c89b18a776
     URL_HASH SHA256=fd649b2cc549d0799b0fc32ead55d4eee1a4660179fe495bf5efc33f41148c19
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     PATCH_COMMAND git apply --no-index --whitespace=nowarn "${CMAKE_CURRENT_LIST_DIR}/esphub.patch"
 )
 FetchContent_MakeAvailable(waveshare_amoled_175)
@@ -29,3 +30,6 @@ function(eh_configure_upstream_targets)
         target_compile_options(__idf_espressif__mcp-c-sdk PRIVATE -Wno-error=stringop-truncation)
     endif()
 endfunction()
+
+# The IDF project creates managed component targets after this hook runs.
+cmake_language(DEFER CALL eh_configure_upstream_targets)
