@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import http from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -13,7 +13,13 @@ import {
   syncProjectMetadata,
   validateReleaseBuild,
 } from "../scripts/publish.mjs";
-import { detectImageContentType, supportedBoards, validateRepo } from "../scripts/validate.mjs";
+import {
+  boardTailBytes,
+  detectImageContentType,
+  loadPartitionsConfig,
+  supportedBoards,
+  validateRepo,
+} from "../scripts/validate.mjs";
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
@@ -154,7 +160,7 @@ test("planBuilds handles initial push, code edits, metadata-only edits, shared i
   assert.equal(tagged.publish, true);
 });
 
-test("shardTargets isolates factory-demo and groups by board", () => {
+test("shardTargets isolates factory and Brookesia demos and groups by board", () => {
   assert.deepEqual(
     shardTargets(["b:vendor/board-2", "factory-demo:vendor/board-1", "a:vendor/board-1"]),
     [
@@ -162,11 +168,81 @@ test("shardTargets isolates factory-demo and groups by board", () => {
       { shard: 2, targets: ["a:vendor/board-1", "b:vendor/board-2"] },
     ],
   );
+  assert.deepEqual(
+    shardTargets([
+      "amoled-1-75-factory-demo:vendor/board-1",
+      "amoled-2-41-factory-demo-v2:vendor/board-2",
+      "amoled-2-16-brookesia-demo:vendor/board-3",
+      "factory-demos-list:vendor/board-1",
+    ]).map((shard) => shard.targets),
+    [
+      ["amoled-1-75-factory-demo:vendor/board-1"],
+      ["amoled-2-41-factory-demo-v2:vendor/board-2"],
+      ["amoled-2-16-brookesia-demo:vendor/board-3"],
+      ["factory-demos-list:vendor/board-1"],
+    ],
+  );
   const many = shardTargets([
     "a:v/b1", "b:v/b1", "c:v/b1", "d:v/b2", "e:v/b2", "f:v/b2", "g:v/b2",
   ]);
   assert.equal(many.length, 2);
   assert.equal(many[0].targets.length + many[1].targets.length, 7);
+});
+
+test("loadPartitionsConfig validates custom tail layouts against each board's flash", async () => {
+  const work = await mkdtemp(join(tmpdir(), "esphub-partitions-"));
+  try {
+    assert.equal(boardTailBytes("waveshare/esp32-s3-touch-amoled-1-75"), 16 * 1024 * 1024 - 0x220000);
+    assert.equal(boardTailBytes("waveshare/esp32-s3-touch-amoled-1-32"), 8 * 1024 * 1024 - 0x220000);
+    assert.equal(await loadPartitionsConfig("none", work, ["waveshare/esp32-s3-touch-amoled-1-75"]), undefined);
+
+    const layout = {
+      app_slot_size: 0x600000,
+      partitions: [
+        { label: "model", type: "data", subtype: "spiffs", size: 0x100000, image: true },
+        { label: "storage", subtype: "0x82", size: 0x600000, image: true },
+        { label: "data", subtype: "littlefs", size: 0x40000 },
+      ],
+    };
+    await writeFile(join(work, "partitions.json"), JSON.stringify(layout));
+    const parsed = await loadPartitionsConfig("brookesia", work, ["waveshare/esp32-s3-touch-amoled-1-75"]);
+    assert.equal(parsed.app_slot_size, 0x600000);
+    assert.deepEqual(
+      parsed.partitions.map((p) => [p.label, p.type, p.subtype, p.size, p.image]),
+      [
+        ["model", 1, 0x82, 0x100000, true],
+        ["storage", 1, 0x82, 0x600000, true],
+        ["data", 1, 0x83, 0x40000, false],
+      ],
+    );
+    await assert.rejects(
+      loadPartitionsConfig("brookesia", work, [
+        "waveshare/esp32-s3-touch-amoled-1-75",
+        "waveshare/esp32-s3-touch-amoled-1-32",
+      ]),
+      /exceeds|invalid/,
+    );
+
+    const invalid = [
+      { app_slot_size: 0x700001, partitions: [] },
+      { app_slot_size: 0x100000, partitions: [{ label: "nvs", subtype: "spiffs", size: 0x1000 }] },
+      { app_slot_size: 0x100000, partitions: [{ label: "x", subtype: "spiffs", size: 0x1001 }] },
+      { app_slot_size: 0x100000, partitions: [{ label: "x", type: "app", subtype: "spiffs", size: 0x1000 }] },
+      { app_slot_size: 0x100000, partitions: [{ label: "x", subtype: "bogus", size: 0x1000 }] },
+      { app_slot_size: 0x100000, partitions: [{ label: "x", subtype: "spiffs", size: 0x1000, extra: 1 }] },
+      { app_slot_size: 0x100000, partitions: [], extra: true },
+    ];
+    for (const config of invalid) {
+      await writeFile(join(work, "partitions.json"), JSON.stringify(config));
+      await assert.rejects(
+        loadPartitionsConfig("bad", work, ["waveshare/esp32-s3-touch-amoled-1-75"]),
+        undefined,
+        JSON.stringify(config),
+      );
+    }
+  } finally {
+    await rm(work, { recursive: true, force: true });
+  }
 });
 
 test("parseAppImageHeader and validateReleaseBuild verify binary integrity", () => {
@@ -279,12 +355,25 @@ test("syncProjectMetadata and publishReleaseDir exercise EspHub /v1 publish flow
       assert.ok(uploaded);
       assert.equal(sha256(uploaded.bytes), parsed.app.sha256);
       res.statusCode = 201;
+      if (parsed.partitions) {
+        for (const part of parsed.partitions) {
+          if (part.upload_id) {
+            const pUp = staged.get(part.upload_id);
+            assert.ok(pUp, `missing staged upload for partition ${part.label}`);
+            assert.equal(pUp.contentType, "application/octet-stream");
+            assert.equal(pUp.bytes.length, part.image_size);
+            assert.equal(sha256(pUp.bytes), part.sha256);
+          }
+        }
+      }
       res.end(
         JSON.stringify({
           project_id: projectId,
           board_id: parsed.board_id,
           version: parsed.version,
           promoted: parsed.promote,
+          app_slot_size: parsed.app_slot_size ?? null,
+          partitions: parsed.partitions ?? [],
         }),
       );
       return;
@@ -373,6 +462,82 @@ test("syncProjectMetadata and publishReleaseDir exercise EspHub /v1 publish flow
     assert.equal(release.status, 201);
     assert.equal(release.body.version, "0.1.0");
     assert.equal(release.body.promoted, true);
+    assert.equal(release.body.app_slot_size, null);
+    assert.deepEqual(release.body.partitions, []);
+
+    const distPartDir = join(work, "dist-partitions");
+    await mkdir(join(distPartDir, "partitions"), { recursive: true });
+    const modelBytes = Buffer.alloc(8192, 0x11);
+    const storageBytes = Buffer.alloc(12288, 0x22);
+    await writeFile(join(distPartDir, "app.bin"), appBytes);
+    await writeFile(join(distPartDir, "partitions", "model.bin"), modelBytes);
+    await writeFile(join(distPartDir, "partitions", "storage.bin"), storageBytes);
+    await writeFile(
+      join(distPartDir, "build.json"),
+      JSON.stringify({
+        project_slug: "brookesia",
+        project_id: projectId,
+        board_id: "waveshare/esp32-s3-touch-amoled-1-75",
+        soc: "esp32s3",
+        version: "0.2.0",
+        sdk_version: "9.1.0",
+        idf_version: "5.5.4",
+        source_revision: "e".repeat(40),
+        app: {
+          file: "app.bin",
+          size: appBytes.length,
+          sha256: sha256(appBytes),
+          elf_sha256: "12".repeat(32),
+        },
+        app_slot_size: 0x700000,
+        partitions: [
+          {
+            label: "model",
+            type: 1,
+            subtype: 0x82,
+            size: 0x200000,
+            file: "partitions/model.bin",
+            image_size: modelBytes.length,
+            sha256: sha256(modelBytes),
+          },
+          {
+            label: "storage",
+            type: 1,
+            subtype: 0x82,
+            size: 0x600000,
+            file: "partitions/storage.bin",
+            image_size: storageBytes.length,
+            sha256: sha256(storageBytes),
+          },
+          { label: "data", type: 1, subtype: 0x83, size: 0x40000 },
+        ],
+      }),
+    );
+    const partRelease = await publishReleaseDir({
+      dir: distPartDir,
+      apiUrl,
+      apiKey: "ak_test_personal_key",
+      promote: true,
+    });
+    assert.equal(partRelease.status, 201);
+    assert.equal(partRelease.body.app_slot_size, 0x700000);
+    assert.deepEqual(
+      partRelease.body.partitions.map((p) => [p.label, p.subtype, p.size, p.image_size ?? null]),
+      [
+        ["model", 0x82, 0x200000, modelBytes.length],
+        ["storage", 0x82, 0x600000, storageBytes.length],
+        ["data", 0x83, 0x40000, null],
+      ],
+    );
+    assert.equal(partRelease.body.partitions[2].upload_id, undefined);
+
+    const tampered = JSON.parse(await readFile(join(distPartDir, "build.json"), "utf8"));
+    tampered.partitions[0].sha256 = "0".repeat(64);
+    await writeFile(join(distPartDir, "build.json"), JSON.stringify(tampered));
+    await assert.rejects(
+      publishReleaseDir({ dir: distPartDir, apiUrl, apiKey: "ak_test_personal_key", promote: true }),
+      /does not match/,
+    );
 
     const tmpRepo = join(work, "repo");
     await mkdir(join(tmpRepo, "projects", "demo"), { recursive: true });
