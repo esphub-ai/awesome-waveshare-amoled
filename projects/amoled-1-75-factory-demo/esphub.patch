@@ -1,0 +1,131 @@
+--- a/firmware/brookesia/main/main.cpp
++++ b/firmware/brookesia/main/main.cpp
+@@ -497,12 +497,7 @@
+
+ esp_err_t init_nvs()
+ {
+-    esp_err_t result = nvs_flash_init();
+-    if (result == ESP_ERR_NVS_NO_FREE_PAGES || result == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+-        ESP_RETURN_ON_ERROR(nvs_flash_erase(), ESP_UTILS_LOG_TAG, "Erase NVS failed");
+-        result = nvs_flash_init();
+-    }
+-    return result;
++    return nvs_flash_init();
+ }
+
+ void update_status_bar_clock(lv_timer_t *timer)
+--- a/firmware/brookesia/main/CMakeLists.txt
++++ b/firmware/brookesia/main/CMakeLists.txt
+@@ -25,7 +25,10 @@
+
+ target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-missing-field-initializers)
+
+-set(STORAGE_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../spiffs")
++set_source_files_properties(main.cpp PROPERTIES COMPILE_DEFINITIONS "app_main=brookesia_factory_main")
++
++get_filename_component(FACTORY_MAIN_DIR "${CMAKE_CURRENT_LIST_DIR}" REALPATH)
++set(STORAGE_SOURCE_DIR "${FACTORY_MAIN_DIR}/../spiffs")
+ set(STORAGE_STAGING_DIR "${CMAKE_BINARY_DIR}/storage_spiffs")
+ set(STORAGE_STAGING_STAMP "${CMAKE_BINARY_DIR}/storage_spiffs.stamp")
+ set(STORAGE_SOURCE_MANIFEST "${CMAKE_BINARY_DIR}/storage_spiffs_sources.txt")
+--- a/firmware/brookesia/components/system_status/CMakeLists.txt
++++ b/firmware/brookesia/components/system_status/CMakeLists.txt
+@@ -1,6 +1,7 @@
+ idf_component_register(
+     SRCS "system_status.cpp"
+     INCLUDE_DIRS "include"
++    PRIV_REQUIRES eh_agent
+     REQUIRES
+         brookesia_core
+         esp32_s3_touch_amoled_1_75
+--- a/firmware/brookesia/components/system_status/system_status.cpp
++++ b/firmware/brookesia/components/system_status/system_status.cpp
+@@ -9,9 +9,11 @@
+ #include <algorithm>
+ #include <atomic>
+ #include <cinttypes>
++#include <cstring>
+
+ #include "bsp/esp-bsp.h"
+ #include "driver/i2c_master.h"
++#include "eh_agent.h"
+ #include "esp_brookesia.hpp"
+ #include "esp_event.h"
+ #include "esp_log.h"
+@@ -164,7 +166,8 @@
+             return result;
+         }
+
+-        bool wifi_enabled = false;
++        const bool imported = importEspHubNetwork();
++        bool wifi_enabled = imported;
+         result = loadWifiEnabled(wifi_enabled);
+         if (result != ESP_OK) {
+             ESP_LOGW(TAG, "Read persisted Wi-Fi state failed: %s", esp_err_to_name(result));
+@@ -218,6 +221,13 @@
+         portEXIT_CRITICAL(&_snapshot_lock);
+
+         _running.store(true);
++
++        if (imported && wifi_enabled) {
++            const esp_err_t persist_result = persistWifiEnabled(true);
++            if (persist_result != ESP_OK) {
++                ESP_LOGW(TAG, "Persist imported Wi-Fi state failed: %s", esp_err_to_name(persist_result));
++            }
++        }
+
+         result = applyWifiEnabledState(wifi_enabled);
+         if (result != ESP_OK) {
+@@ -372,6 +382,15 @@
+             return result;
+         }
+
++        char ssid[sizeof(config.sta.ssid) + 1] = {};
++        char password[sizeof(config.sta.password) + 1] = {};
++        memcpy(ssid, config.sta.ssid, sizeof(config.sta.ssid));
++        memcpy(password, config.sta.password, sizeof(config.sta.password));
++        const esp_err_t sync_result = eh_wifi_add(ssid, password, false);
++        memset(password, 0, sizeof(password));
++        if (sync_result != ESP_OK) {
++            ESP_LOGW(TAG, "Save profile to EspHub failed: %s", esp_err_to_name(sync_result));
++        }
+         _wifi_reconnect_requested.store(true);
+         return ESP_OK;
+     }
+@@ -775,9 +794,35 @@
+         return ESP_OK;
+     }
+
++    bool importEspHubNetwork() const
++    {
++        // The upstream station store holds one profile. Keep a profile already
++        // chosen in Settings, otherwise seed it with EspHub's most recent SSID.
++        wifi_config_t config = {};
++        if (esp_wifi_set_mode(WIFI_MODE_STA) != ESP_OK ||
++                esp_wifi_get_config(WIFI_IF_STA, &config) != ESP_OK || config.sta.ssid[0]) {
++            return false;
++        }
++
++        eh_wifi_config_t network = {};
++        if (eh_wifi_list(&network, 1) <= 0) {
++            return false;
++        }
++        memcpy(config.sta.ssid, network.ssid, sizeof(config.sta.ssid));
++        memcpy(config.sta.password, network.password, sizeof(config.sta.password));
++        config.sta.threshold.authmode = network.password[0] ? WIFI_AUTH_WPA2_PSK : WIFI_AUTH_OPEN;
++        const esp_err_t result = esp_wifi_set_config(WIFI_IF_STA, &config);
++        memset(&network, 0, sizeof(network));
++        memset(&config, 0, sizeof(config));
++        if (result != ESP_OK) {
++            ESP_LOGW(TAG, "Import EspHub Wi-Fi profile failed: %s", esp_err_to_name(result));
++            return false;
++        }
++        return true;
++    }
++
+     esp_err_t loadWifiEnabled(bool &enabled) const
+     {
+-        enabled = false;
+         nvs_handle_t handle = 0;
+         esp_err_t result = nvs_open(WIFI_NVS_NAMESPACE, NVS_READONLY, &handle);
+         if (result == ESP_ERR_NVS_NOT_FOUND) {
