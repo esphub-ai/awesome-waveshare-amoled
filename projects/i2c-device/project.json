@@ -1,0 +1,13 @@
+{
+  "id": "6143dbf4-499c-470f-965d-3c692d8fa617",
+  "name": "Waveshare ESP32 AMOLED I2C Device Scan",
+  "description": "Check the onboard QMI8658 at I\u00b2C address 0x6b and print whether it responds.",
+  "boards": [
+    "waveshare/esp32-s3-touch-amoled-1-43",
+    "waveshare/esp32-s3-touch-amoled-1-64"
+  ],
+  "tags": [
+    "example"
+  ],
+  "upstream": "https://files.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-1.43/ESP32-S3-AMOLED-1.43-Demo-V3.zip"
+}

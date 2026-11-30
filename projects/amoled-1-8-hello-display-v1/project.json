@@ -1,0 +1,12 @@
+{
+  "id": "a1ac98a1-0a6c-4d14-97bc-adbf8c1f0412",
+  "name": "ESP32-S3-Touch-AMOLED-1.8 Hello Display (v1)",
+  "description": "V1 PCB: Draw color bands and \u201cEspHub\u201d on the 368 \u00d7 448 SH8601Z display over quad SPI.",
+  "boards": [
+    "waveshare/esp32-s3-touch-amoled-1-8"
+  ],
+  "tags": [
+    "example"
+  ],
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.8/blob/01fd3200370a4417b257e8a4c185a04ef931342a/examples/arduino/examples/01_HelloWorld/01_HelloWorld.ino"
+}

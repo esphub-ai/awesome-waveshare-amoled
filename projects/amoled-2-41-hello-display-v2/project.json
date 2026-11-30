@@ -1,0 +1,12 @@
+{
+  "id": "431908fe-6257-4336-9444-e7a7dc7bc970",
+  "name": "ESP32-S3-Touch-AMOLED-2.41 Hello Display (v2)",
+  "description": "V2 PCB: Draw color bands and \u201cEspHub\u201d on the 450 \u00d7 600 RM690B0 display over quad SPI.",
+  "boards": [
+    "waveshare/esp32-s3-touch-amoled-2-41"
+  ],
+  "tags": [
+    "example"
+  ],
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.41-V2/blob/e76efcd688b2f57ce9497af994698b4cde311761/examples/arduino/examples/09_LVGL_Test/09_LVGL_Test.ino"
+}

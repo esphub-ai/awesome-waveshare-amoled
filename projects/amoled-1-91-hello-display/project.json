@@ -1,0 +1,12 @@
+{
+  "id": "7e4bd3dc-06ad-41d2-bd8d-8f432fc18474",
+  "name": "ESP32-S3-AMOLED-1.91 Hello Display",
+  "description": "Draw color bands and \u201cEspHub\u201d on the 536 \u00d7 240 RM67162 display over quad SPI.",
+  "boards": [
+    "waveshare/esp32-s3-amoled-1-91"
+  ],
+  "tags": [
+    "example"
+  ],
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-AMOLED-1.91/blob/e134d3055101d2751e93124417e132e0c01af8a3/02_Example/Arduino/03_LVGL_V8_Test/03_LVGL_V8_Test.ino"
+}

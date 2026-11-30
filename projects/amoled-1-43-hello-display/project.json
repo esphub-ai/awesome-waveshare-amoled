@@ -1,0 +1,12 @@
+{
+  "id": "6afe5574-13b7-433b-9140-d67d32d52dbb",
+  "name": "ESP32-S3-Touch-AMOLED-1.43 Hello Display",
+  "description": "Identify the onboard SH8601 or CO5300, then draw color bands on the round 466 \u00d7 466 AMOLED.",
+  "boards": [
+    "waveshare/esp32-s3-touch-amoled-1-43"
+  ],
+  "tags": [
+    "example"
+  ],
+  "upstream": "https://files.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-1.43/ESP32-S3-AMOLED-1.43-Demo-V3.zip"
+}

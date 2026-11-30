@@ -1,0 +1,12 @@
+{
+  "id": "846985f6-fad6-4eaa-bd8b-2bdcdbdcfac7",
+  "name": "ESP32-S3-Touch-AMOLED-1.43C Hello Display",
+  "description": "Draw color bands and \u201cEspHub\u201d on the 466 \u00d7 466 CO5300 display over quad SPI.",
+  "boards": [
+    "waveshare/esp32-s3-touch-amoled-1-43c"
+  ],
+  "tags": [
+    "example"
+  ],
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.43C/blob/8cea11ddae6167dd591d1f5465fd7b615080360f/examples/arduino/examples/05_LVGL_Widgets/05_LVGL_Widgets.ino"
+}

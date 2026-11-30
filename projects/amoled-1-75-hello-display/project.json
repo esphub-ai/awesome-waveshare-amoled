@@ -1,0 +1,12 @@
+{
+  "id": "ffac0dd3-b8d5-4794-8cd9-458e637c476d",
+  "name": "ESP32-S3-Touch-AMOLED-1.75 Hello Display",
+  "description": "Draw color bands and \u201cEspHub\u201d on the 466 \u00d7 466 CO5300 display over quad SPI.",
+  "boards": [
+    "waveshare/esp32-s3-touch-amoled-1-75"
+  ],
+  "tags": [
+    "example"
+  ],
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.75/blob/54816190c194c3a9cf612f85063899c89b18a776/examples/arduino/01_HelloWorld/01_HelloWorld.ino"
+}
