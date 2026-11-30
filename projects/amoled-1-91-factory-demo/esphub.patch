@@ -1,0 +1,341 @@
+diff --git a/02_Example/ESP-IDF/07_FactoryProgram/components/esp_lcd_sh8601/CMakeLists.txt b/02_Example/ESP-IDF/07_FactoryProgram/components/esp_lcd_sh8601/CMakeLists.txt
+index a8362db..fde61a3 100644
+--- a/02_Example/ESP-IDF/07_FactoryProgram/components/esp_lcd_sh8601/CMakeLists.txt
++++ b/02_Example/ESP-IDF/07_FactoryProgram/components/esp_lcd_sh8601/CMakeLists.txt
+@@ -1,7 +1,5 @@
+ idf_component_register(SRCS "esp_lcd_sh8601.c" INCLUDE_DIRS "include" PRIV_REQUIRES "driver" REQUIRES "esp_lcd")
+ 
+-include(package_manager)
+-cu_pkg_define_version(${CMAKE_CURRENT_LIST_DIR})
+ 
+ 
+ 
+diff --git a/02_Example/ESP-IDF/07_FactoryProgram/components/esp_lcd_sh8601/idf_component.yml b/02_Example/ESP-IDF/07_FactoryProgram/components/esp_lcd_sh8601/idf_component.yml
+index 6877b4b..126071c 100644
+--- a/02_Example/ESP-IDF/07_FactoryProgram/components/esp_lcd_sh8601/idf_component.yml
++++ b/02_Example/ESP-IDF/07_FactoryProgram/components/esp_lcd_sh8601/idf_component.yml
+@@ -1,6 +1,4 @@
+ dependencies:
+-  cmake_utilities:
+-    version: 0.*
+   idf:
+     version: '>5.0.4,!=5.1.1'
+ description: ESP LCD SH8601
+diff --git a/02_Example/ESP-IDF/07_FactoryProgram/components/sd_card_bsp/sd_card_bsp.c b/02_Example/ESP-IDF/07_FactoryProgram/components/sd_card_bsp/sd_card_bsp.c
+index 9d607a6..ab6b72b 100644
+--- a/02_Example/ESP-IDF/07_FactoryProgram/components/sd_card_bsp/sd_card_bsp.c
++++ b/02_Example/ESP-IDF/07_FactoryProgram/components/sd_card_bsp/sd_card_bsp.c
+@@ -36,7 +36,7 @@ void SD_card_Init(void)
+ #ifdef VersionControl_V2
+   esp_vfs_fat_sdmmc_mount_config_t mount_config = 
+   {
+-    .format_if_mount_failed = true,     // If mount fails, create partition table and format SD card
++    .format_if_mount_failed = false,     // If mount fails, create partition table and format SD card
+     .max_files = 5,                     // Max number of open files
+     .allocation_unit_size = 512,        // Similar to sector size
+     .disk_status_check_enable = 1,
+@@ -61,7 +61,7 @@ void SD_card_Init(void)
+ #else
+   esp_vfs_fat_sdmmc_mount_config_t mount_config = 
+   {
+-    .format_if_mount_failed = true,     // If mount fails, create partition table and format SD card
++    .format_if_mount_failed = false,     // If mount fails, create partition table and format SD card
+     .max_files = 5,                     // Max number of open files
+     .allocation_unit_size = 512         // Similar to sector size
+   };
+@@ -120,7 +120,7 @@ esp_err_t s_example_write_file(const char *path, char *data)
+     printf("Error: Write path incorrect\n");
+     return ESP_ERR_NOT_FOUND;
+   }
+-  fprintf(f, data); // Write data
++  fputs(data, f); // Write data
+   fclose(f);
+   return ESP_OK;
+ }
+diff --git a/02_Example/ESP-IDF/07_FactoryProgram/components/user_bsp/CMakeLists.txt b/02_Example/ESP-IDF/07_FactoryProgram/components/user_bsp/CMakeLists.txt
+index f847c91..18259be 100644
+--- a/02_Example/ESP-IDF/07_FactoryProgram/components/user_bsp/CMakeLists.txt
++++ b/02_Example/ESP-IDF/07_FactoryProgram/components/user_bsp/CMakeLists.txt
+@@ -1,4 +1,4 @@
+ idf_component_register(
+   SRCS "user_bsp.c"
+-  REQUIRES  lvgl esp_wifi_bsp adc_bsp qmi8658c ui_bsp driver i2c_bsp sd_card_bsp
++  REQUIRES  lvgl eh_agent adc_bsp qmi8658c ui_bsp driver i2c_bsp sd_card_bsp
+   INCLUDE_DIRS ".")
+diff --git a/02_Example/ESP-IDF/07_FactoryProgram/components/user_bsp/user_bsp.c b/02_Example/ESP-IDF/07_FactoryProgram/components/user_bsp/user_bsp.c
+index 83f83c3..a8b39c2 100644
+--- a/02_Example/ESP-IDF/07_FactoryProgram/components/user_bsp/user_bsp.c
++++ b/02_Example/ESP-IDF/07_FactoryProgram/components/user_bsp/user_bsp.c
+@@ -1,9 +1,11 @@
++#include <stdio.h>
+ #include "user_bsp.h"
+ #include "qmi8658c.h"
+ #include "freertos/FreeRTOS.h"
+ #include "freertos/task.h"
+ #include "adc_bsp.h"
+-#include "esp_wifi_bsp.h"
++#include "eh_agent_ext.h"
++#include "esp_err.h"
+ #include "driver/gpio.h"
+ #include "i2c_bsp.h"
+ #include "sd_card_bsp.h"
+@@ -12,7 +14,7 @@ void user_example(void *udata);
+ void esp_wifi_scan_w(void *arg);
+ void color_user(void *arg);
+ static void Wifi_event_handler (lv_event_t *e);
+-void lv_clear_list(lv_ui *obj);
++static void lv_clear_list(lv_ui *obj);
+ void GPIO_Test(void *pro);
+ TaskHandle_t pxWIFIreadTask;
+ 
+@@ -43,6 +45,7 @@ void user_bitt(void *pro)
+       {
+         vTaskDelay(pdMS_TO_TICKS(10));
+       }
++      example_lvgl_lock(-1);
+       if(!(win_for || win_for_to))
+       i++;
+       if(i>3)
+@@ -68,6 +71,7 @@ void user_bitt(void *pro)
+       {
+         win_for_to = 1;
+       }
++      example_lvgl_unlock();
+     }
+     vTaskDelay(pdMS_TO_TICKS(20));
+   }
+@@ -79,7 +83,6 @@ void user_bsp_Init(lv_ui *ui)
+   lv_obj_add_flag(ui->screen_img_2, LV_OBJ_FLAG_HIDDEN);
+   lv_obj_add_flag(ui->screen_img_3, LV_OBJ_FLAG_HIDDEN);
+   gpio_bitt();
+-  espwifi_Init();
+   lv_clear_list(ui);
+   lv_obj_add_event_cb(ui->screen_btn_2, Wifi_event_handler, LV_EVENT_ALL, ui);
+   xTaskCreate(esp_wifi_scan_w, "esp_wifi_scan_w", 3000, ui, 2, &pxWIFIreadTask);
+@@ -114,8 +117,10 @@ void user_example(void *udata)
+   sd_value = sd_card_get_value();
+   if(sd_value != 0)
+   {
+-    sprintf(sd_buff,"%.2f G",sd_value);
++    snprintf(sd_buff, sizeof(sd_buff), "%.2f G", sd_value);
++    example_lvgl_lock(-1);
+     lv_label_set_text(obj->screen_label_13, sd_buff);
++    example_lvgl_unlock();
+   }
+ #endif
+   for(;;)
+@@ -124,11 +129,15 @@ void user_example(void *udata)
+     {
+       qmi_test = stimes;
+       qmi8658_read_xyz(acc,gyro);
+-      sprintf(qmi_values,"ax:%.2f ay:%.2f az:%.2f",acc[0],acc[1],acc[2]);
++      snprintf(qmi_values, sizeof(qmi_values), "ax:%.2f ay:%.2f az:%.2f", acc[0], acc[1], acc[2]);
++      example_lvgl_lock(-1);
+       lv_label_set_text(obj->screen_label_10, qmi_values);
++      example_lvgl_unlock();
+       Temp = qmi8658_readTemp();
+-      sprintf(qmi_values,"%.2f",Temp);
++      snprintf(qmi_values, sizeof(qmi_values), "%.2f", Temp);
++      example_lvgl_lock(-1);
+       lv_label_set_text(obj->screen_label_6, qmi_values);
++      example_lvgl_unlock();
+     }
+     if(stimes - adc_test > 1) //2s
+     {
+@@ -136,8 +145,10 @@ void user_example(void *udata)
+       adc_get_value(&adc_value,&adc_nc);
+       if(adc_value)
+       {
+-        sprintf(adc_values,"%.2fV",adc_value);
++        snprintf(adc_values, sizeof(adc_values), "%.2fV", adc_value);
++        example_lvgl_lock(-1);
+         lv_label_set_text(obj->screen_label_8, adc_values);
++        example_lvgl_unlock();
+       }
+     }
+     vTaskDelay(pdMS_TO_TICKS(1000));
+@@ -159,93 +170,55 @@ static void Wifi_event_handler (lv_event_t *e)
+   	  break;
+   }
+ }
+-void lv_clear_list(lv_ui *obj) 
++static void lv_clear_list(lv_ui *obj)
+ {
+-	for(signed char i = 9; i>=0; i--)
+-	{
+-		lv_obj_t *imte = lv_obj_get_child(obj->screen_list_1,i);
+-		lv_obj_add_flag(imte,LV_OBJ_FLAG_HIDDEN);
+-		vTaskDelay(pdMS_TO_TICKS(50));
+-	}
++  for (int i = 0; i < 10; i++)
++  {
++    lv_obj_t *item = lv_obj_get_child(obj->screen_list_1, i);
++    lv_obj_add_flag(item, LV_OBJ_FLAG_HIDDEN);
++  }
+ }
++
+ void esp_wifi_scan_w(void *arg)
+ {
+-  lv_ui *wifi_obj = (lv_ui *)arg;
+-	static wifi_ap_record_t recdata;
+-  static uint16_t rec = 0;
+-	static const char *imgbox = NULL;
+-	static lv_obj_t *imte;
+-	static lv_obj_t *label;
+-  for(;;)
++  lv_ui *ui = arg;
++  static eh_ap_t aps[10];
++
++  for (;;)
+   {
+-    ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
+-		lv_clear_list(wifi_obj);
+-    ESP_ERROR_CHECK_WITHOUT_ABORT(esp_wifi_scan_start(NULL,true));         
+-    ESP_ERROR_CHECK_WITHOUT_ABORT(esp_wifi_scan_get_ap_num(&rec));
+-    if(rec != 0)
++    ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
++    example_lvgl_lock(-1);
++    lv_clear_list(ui);
++    example_lvgl_unlock();
++
++    int count = eh_wifi_scan(aps, sizeof(aps) / sizeof(aps[0]), 20000);
++    for (int i = 0; i < count; i++)
+     {
+-			if(rec > 9)
+-			{
+-				rec = 10;
+-				for(uint8_t i = 0; i<rec; i++)
+-      	{
+-      	  ESP_ERROR_CHECK_WITHOUT_ABORT(esp_wifi_scan_get_ap_record(&recdata));
+-					imgbox = (const char*)(&(recdata.ssid[0]));
+-					if (imgbox == NULL)
+-					break;
+-					imte = lv_obj_get_child(wifi_obj->screen_list_1,i);
+-					if (imte != NULL)
+-					{
+-						label = lv_obj_get_child(imte,1);
+-						if(label != NULL){
+-    					lv_label_set_text(label,imgbox);
+-							lv_obj_clear_flag(imte,LV_OBJ_FLAG_HIDDEN);    
+-						}
+-					}
+-					imgbox = NULL;
+-					imte = NULL;
+-					label = NULL;
+-					vTaskDelay(pdMS_TO_TICKS(300));
+-      	}
+-				esp_wifi_clear_ap_list();
+-			}
+-			else
+-			{
+-      	for(uint8_t i = 0; i<rec; i++)
+-      	{
+-      	  ESP_ERROR_CHECK_WITHOUT_ABORT(esp_wifi_scan_get_ap_record(&recdata));
+-					imgbox = (const char*)(&(recdata.ssid[0]));
+-					if (imgbox == NULL)
+-					break;
+-					imte = lv_obj_get_child(wifi_obj->screen_list_1,i); 
+-					if (imte != NULL)
+-					{
+-						label = lv_obj_get_child(imte,1);
+-						if(label != NULL){
+-    					lv_label_set_text(label,imgbox);
+-							lv_obj_clear_flag(imte,LV_OBJ_FLAG_HIDDEN);   
+-						}
+-					}
+-					imgbox = NULL;
+-					imte = NULL;
+-					label = NULL;
+-					vTaskDelay(pdMS_TO_TICKS(300));
+-      	}
+-			}
++      example_lvgl_lock(-1);
++      lv_obj_t *item = lv_obj_get_child(ui->screen_list_1, i);
++      lv_label_set_text(lv_obj_get_child(item, 1), aps[i].ssid);
++      lv_obj_clear_flag(item, LV_OBJ_FLAG_HIDDEN);
++      example_lvgl_unlock();
++      vTaskDelay(pdMS_TO_TICKS(300));
+     }
+   }
+ }
+ void color_user(void *arg)
+ {
+   lv_ui *ui = (lv_ui *)arg;
++  example_lvgl_lock(-1);
+   lv_obj_clear_flag(ui->screen_img_1, LV_OBJ_FLAG_HIDDEN);
+   lv_obj_add_flag(ui->screen_img_2, LV_OBJ_FLAG_HIDDEN);
+   lv_obj_add_flag(ui->screen_img_3, LV_OBJ_FLAG_HIDDEN);
++  example_lvgl_unlock();
+   vTaskDelay(pdMS_TO_TICKS(1500));
++  example_lvgl_lock(-1);
+   lv_obj_clear_flag(ui->screen_img_2, LV_OBJ_FLAG_HIDDEN);
+   lv_obj_add_flag(ui->screen_img_1, LV_OBJ_FLAG_HIDDEN);
+   lv_obj_add_flag(ui->screen_img_3, LV_OBJ_FLAG_HIDDEN);
++  example_lvgl_unlock();
+   vTaskDelay(pdMS_TO_TICKS(1500));
++  example_lvgl_lock(-1);
+   lv_obj_clear_flag(ui->screen_img_3, LV_OBJ_FLAG_HIDDEN);
+   lv_obj_add_flag(ui->screen_img_1, LV_OBJ_FLAG_HIDDEN);
+   lv_obj_add_flag(ui->screen_img_2, LV_OBJ_FLAG_HIDDEN);
+@@ -253,6 +226,7 @@ void color_user(void *arg)
+   lv_obj_add_flag(ui->screen_img_1, LV_OBJ_FLAG_HIDDEN);
+   lv_obj_add_flag(ui->screen_img_2, LV_OBJ_FLAG_HIDDEN);
+   lv_obj_add_flag(ui->screen_img_3, LV_OBJ_FLAG_HIDDEN);
++  example_lvgl_unlock();
+   vTaskDelete(NULL); //delete task
+ }
+ void GPIO_Test(void *pro)
+diff --git a/02_Example/ESP-IDF/07_FactoryProgram/components/user_bsp/user_bsp.h b/02_Example/ESP-IDF/07_FactoryProgram/components/user_bsp/user_bsp.h
+index c2495f3..6132769 100644
+--- a/02_Example/ESP-IDF/07_FactoryProgram/components/user_bsp/user_bsp.h
++++ b/02_Example/ESP-IDF/07_FactoryProgram/components/user_bsp/user_bsp.h
+@@ -1,5 +1,7 @@
+ #ifndef USER_BSP_H
+ #define USER_BSP_H
+ #include "gui_guider.h"
++bool example_lvgl_lock(int timeout_ms);
++void example_lvgl_unlock(void);
+ void user_bsp_Init(lv_ui *ui);
+ #endif
+\ No newline at end of file
+diff --git a/02_Example/ESP-IDF/07_FactoryProgram/main/example_qspi_with_ram.c b/02_Example/ESP-IDF/07_FactoryProgram/main/example_qspi_with_ram.c
+index 518be72..34da289 100644
+--- a/02_Example/ESP-IDF/07_FactoryProgram/main/example_qspi_with_ram.c
++++ b/02_Example/ESP-IDF/07_FactoryProgram/main/example_qspi_with_ram.c
+@@ -12,9 +12,7 @@
+ #include "esp_log.h"
+ 
+ #include "lvgl.h"
+-#include "lv_demos.h"
+ #include "esp_lcd_sh8601.h"
+-#include "touch_bsp.h"
+ #include "i2c_bsp.h"
+ #include "gui_guider.h"
+ #include "events_init.h"
+@@ -50,7 +48,7 @@ void esp_draw_bitmap(uint16_t clorck,esp_lcd_panel_handle_t panel_handle);
+ #define EXAMPLE_LCD_H_RES              536
+ #define EXAMPLE_LCD_V_RES              240
+ 
+-#define EXAMPLE_USE_TOUCH               1
++#define EXAMPLE_USE_TOUCH               0
+ 
+ 
+ #define EXAMPLE_LVGL_BUF_HEIGHT        (EXAMPLE_LCD_V_RES / 4)
+@@ -181,7 +179,7 @@ static void example_increase_lvgl_tick(void *arg)
+     lv_tick_inc(EXAMPLE_LVGL_TICK_PERIOD_MS);
+ }
+ 
+-static bool example_lvgl_lock(int timeout_ms)
++bool example_lvgl_lock(int timeout_ms)
+ {
+     assert(lvgl_mux && "bsp_display_start must be called first");
+ 
+@@ -189,7 +187,7 @@ static bool example_lvgl_lock(int timeout_ms)
+     return xSemaphoreTake(lvgl_mux, timeout_ticks) == pdTRUE;
+ }
+ 
+-static void example_lvgl_unlock(void)
++void example_lvgl_unlock(void)
+ {
+     assert(lvgl_mux && "bsp_display_start must be called first");
+     xSemaphoreGive(lvgl_mux);
