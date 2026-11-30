@@ -203,7 +203,7 @@ def build_partitions(
         seen = set(reserved)
         for entry in custom_layout.get("partitions", []):
             label = entry["label"]
-            if not isinstance(label, str) or not PARTITION_LABEL_RE.match(label) or label in seen:
+            if not isinstance(label, str) or not PARTITION_LABEL_RE.fullmatch(label) or label in seen:
                 raise ValueError(f"Invalid or duplicate custom partition label: {label!r}")
             seen.add(label)
             size = entry["size"]
