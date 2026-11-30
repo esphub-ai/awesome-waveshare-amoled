@@ -1,0 +1,28 @@
+{
+  "id": "69077a25-5cf3-4dd3-92e5-f971d1262484",
+  "name": "ESP32-S3-Touch-AMOLED-1.64 Factory Demo (V2)",
+  "description": "Waveshare factory firmware for the V2 (Rev1.1) PCB with a 280 × 456 AMOLED touchscreen. Includes RGB display and brightness tests, an analog clock, battery voltage and QMI8658 motion readings, MicroSD capacity, and Wi-Fi and Bluetooth LE scanners.",
+  "boards": [
+    "waveshare/esp32-s3-touch-amoled-1-64"
+  ],
+  "tags": [
+    "factory"
+  ],
+  "author_id": "waveshare",
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.64-v2/tree/21b952243d306692774f3b5bfeb3eb5cff10f851/ESP-IDF/07_FactoryProgram",
+  "images": [
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    },
+    {
+      "file": "images/wifi.png"
+    },
+    {
+      "file": "images/sensors.png"
+    },
+    {
+      "file": "images/brightness.png"
+    }
+  ]
+}

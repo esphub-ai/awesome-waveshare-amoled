@@ -59,6 +59,7 @@ test("repository passes full manifest and entrypoint validation", async () => {
   const expectedSlugs = [
     "amoled-1-32-factory-demo",
     "amoled-1-43-hello-display",
+    "amoled-1-64-factory-demo-v2",
     "amoled-1-64-hello-display-v1",
     "amoled-1-91-factory-demo",
     "amoled-2-41-hello-display-v1",
