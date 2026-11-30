@@ -194,3 +194,23 @@
 -  REQUIRES lvgl esp_wifi_bsp adc_bsp sd_card_bsp qmi8658c pcf85063
 +  REQUIRES lvgl adc_bsp sd_card_bsp qmi8658c pcf85063
    INCLUDE_DIRS "custom" "generated" "generated/guider_customer_fonts")
+--- a/examples/factory/components/sd_card_bsp/sd_card_bsp.c
++++ b/examples/factory/components/sd_card_bsp/sd_card_bsp.c
+@@ -31,7 +31,7 @@
+   #ifdef SDMMC_U
+     esp_vfs_fat_sdmmc_mount_config_t mount_config = 
+     {
+-      .format_if_mount_failed = true,     // If mounting fails, create a partition table and format the SD card
++      .format_if_mount_failed = false,
+       .max_files = 5,                     // Maximum number of open files
+       .allocation_unit_size = 512,        // Similar to sector size
+       .disk_status_check_enable = 1,
+@@ -57,7 +57,7 @@
+   #ifndef SDMMC_U
+     esp_vfs_fat_sdmmc_mount_config_t mount_config = 
+     {
+-      .format_if_mount_failed = true,    // If mounting fails, create a partition table and format the SD card
++      .format_if_mount_failed = false,
+       .max_files = 5,                    // Maximum number of open files
+       .allocation_unit_size = 512        // Similar to sector size
+     };

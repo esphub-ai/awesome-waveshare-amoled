@@ -191,3 +191,14 @@
  {
      assert(lvgl_mux && "bsp_display_start must be called first");
      xSemaphoreGive(lvgl_mux);
+--- a/examples/factory/components/sd_card_bsp/sd_card_bsp.c
++++ b/examples/factory/components/sd_card_bsp/sd_card_bsp.c
+@@ -22,7 +22,7 @@
+ {
+   esp_vfs_fat_sdmmc_mount_config_t mount_config = 
+   {
+-    .format_if_mount_failed = true,       //If the hook fails, create a partition table and format the SD card
++    .format_if_mount_failed = false,
+     .max_files = 5,                       //Maximum number of open files
+     .allocation_unit_size = 16 * 1024 *3  //Similar to sector size
+   };
