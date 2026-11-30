@@ -1,0 +1,82 @@
+diff --git a/examples/factory/components/network_service/CMakeLists.txt b/examples/factory/components/network_service/CMakeLists.txt
+index 2fab8a1..1578002 100644
+--- a/examples/factory/components/network_service/CMakeLists.txt
++++ b/examples/factory/components/network_service/CMakeLists.txt
+@@ -1,6 +1,7 @@
+ idf_component_register(
+     SRCS "wifi_manager.c" "wifi_credentials.c" "portal_dns.c"
+     INCLUDE_DIRS "."
++    PRIV_REQUIRES eh_agent
+     REQUIRES esp_wifi esp_event esp_netif nvs_flash esp_http_server esp_timer json lwip esp32_s3_touch_amoled_1_43c
+     EMBED_FILES "root.html"
+ )
+diff --git a/examples/factory/components/network_service/wifi_manager.c b/examples/factory/components/network_service/wifi_manager.c
+index 0ad9bae..e598e58 100644
+--- a/examples/factory/components/network_service/wifi_manager.c
++++ b/examples/factory/components/network_service/wifi_manager.c
+@@ -1,5 +1,6 @@
+ /* One worker owns connection, read-only scans and the C5-style SoftAP portal.
+- * Prefer a verified saved network at boot; otherwise use the RLCD default. */
++ * Prefer a saved network at boot, then the most recent EspHub network. */
++#include "eh_agent.h"
+ #include "wifi_manager.h"
+ #include "bsp/esp-bsp.h"
+ #include "wifi_credentials.h"
+@@ -463,20 +464,30 @@ static void network_worker(void *arg)
+         vTaskDelete(NULL); return;
+     }
+     view.ready=true;
+-    wifi_credentials_t credentials={
+-        .ssid=WIFI_DEFAULT_STA_SSID,
+-        .password=WIFI_DEFAULT_STA_PASSWORD
+-    };
++    wifi_credentials_t credentials={0};
+     view.credentials_saved=load_credentials(&credentials);
++    if (!view.credentials_saved) {
++        eh_wifi_config_t esp_hub_network = {0};
++        if (eh_wifi_list(&esp_hub_network, 1) == 1) {
++            memcpy(credentials.ssid, esp_hub_network.ssid, sizeof(credentials.ssid));
++            memcpy(credentials.password, esp_hub_network.password, sizeof(credentials.password));
++            view.credentials_saved = save_credentials(&credentials);
++        }
++        memset(&esp_hub_network, 0, sizeof(esp_hub_network));
++    }
+     bool need_save=false, scan_active=false;
+     uint32_t credential_session=0;
+     int64_t scan_deadline=0;
+     memcpy(view.ssid,credentials.ssid,sizeof(view.ssid));
+-    view.connecting=true;
+-    result=connect_sta(&credentials);
+     int64_t attempt_deadline=esp_timer_get_time()+CONNECT_TIMEOUT_US;
+     int64_t next_retry=esp_timer_get_time()+RETRY_US,close_portal_at=0;
+-    set_message(&view,result==ESP_OK?"Connecting to Wi-Fi...":"Wi-Fi retry pending...");
++    if (credentials.ssid[0]) {
++        view.connecting=true;
++        result=connect_sta(&credentials);
++        set_message(&view,result==ESP_OK?"Connecting to Wi-Fi...":"Wi-Fi retry pending...");
++    } else {
++        set_message(&view,"Open Wi-Fi setup to connect.");
++    }
+
+     for (;;) {
+         command_t command;
+@@ -587,6 +598,9 @@ static void network_worker(void *arg)
+                 bool save_failed=false;
+                 if (need_save) {
+                     view.credentials_saved=save_credentials(&credentials);
++                    if (eh_wifi_add(credentials.ssid, credentials.password, false) != ESP_OK) {
++                        ESP_LOGW(TAG, "Could not save Wi-Fi network to EspHub");
++                    }
+                     save_failed=!view.credentials_saved;
+                     need_save=false;
+                     view.provisioning_success=credential_session==worker_session;
+diff --git a/examples/factory/main/CMakeLists.txt b/examples/factory/main/CMakeLists.txt
+index 0452cae..684aec6 100644
+--- a/examples/factory/main/CMakeLists.txt
++++ b/examples/factory/main/CMakeLists.txt
+@@ -3,3 +3,5 @@ idf_component_register(SRCS "main.cpp" "dark/scr_bg.c" INCLUDE_DIRS "."
+              Weather Music Games MicTest ButtonTest DisplayTest
+              network_service esp_timer)
+ target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-missing-field-initializers)
++
++set_source_files_properties(main.cpp PROPERTIES COMPILE_DEFINITIONS "app_main=waveshare_factory_143c_main")
