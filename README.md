@@ -16,10 +16,11 @@ EspHub projects and firmware examples for Waveshare ESP32 AMOLED series.
 - `waveshare/esp32-s3-touch-amoled-2-16`
 - `waveshare/esp32-s3-touch-amoled-2-41`
 
-## Projects (8)
+## Projects (9)
 
 | Slug | Name | Boards |
 | --- | --- | --- |
+| `amoled-1-32-factory-demo` | ESP32-S3-Touch-AMOLED-1.32 Factory Demo | `waveshare/esp32-s3-touch-amoled-1-32` |
 | `amoled-1-43-hello-display` | ESP32-S3-Touch-AMOLED-1.43 Hello Display | `waveshare/esp32-s3-touch-amoled-1-43` |
 | `amoled-1-64-factory-demo-v2` | ESP32-S3-Touch-AMOLED-1.64 Factory Demo (V2) | `waveshare/esp32-s3-touch-amoled-1-64` |
 | `amoled-1-64-hello-display-v1` | ESP32-S3-Touch-AMOLED-1.64 Hello Display (v1) | `waveshare/esp32-s3-touch-amoled-1-64` |
@@ -61,7 +62,6 @@ By default a project gets one application slot and a LittleFS `data` partition: 
 
 | Board | Candidate | Status |
 | --- | --- | --- |
-| ESP32-S3-Touch-AMOLED-1.32 | 08_FactoryProgram | Publication skipped. The generated GUI explicitly carries an NXP proprietary notice. No grant covering public redistribution of this ESP32-S3 firmware was found. The local ESP-IDF 5.5.4 and EspHub SDK 9.1.0 build was 5,559,136 bytes after lossless RGB565 packing and fits the 6,160,384-byte mutable tail. Host simulation exercised the RGB test, diagnostics, brightness control, and touch screen. [Generated GUI](https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.32/blob/6a61e11d24bfab5686181e34ca7dee3e55e774d2/Example/ESP-IDF/08_FactoryProgram/components/ui_bsp/generated/setup_scr_screen.c#L1-L8) · [NXP terms](https://docs.mcuxpresso.nxp.com/guiguider/latest/About/LICENSE.html) |
 | ESP32-S3-Touch-AMOLED-1.43C | factory | The vendor app image is 6,270,704 bytes. The 8 MB board has 6,160,384 bytes in its mutable tail, leaving a maximum 5,111,808-byte app slot with the vendor's 1 MiB model partition. [Vendor image](https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.43C/blob/8cea11ddae6167dd591d1f5465fd7b615080360f/firmware/ESP32-S3-Touch-AMOLED-1.43C_FactoryOnly_20261027.bin) · [Vendor partition table](https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.43C/blob/8cea11ddae6167dd591d1f5465fd7b615080360f/examples/factory/partitions.csv) |
 | ESP32-S3-Touch-AMOLED-1.43 | factory | Publication skipped. The generated GUI carries an explicit NXP proprietary notice. The upstream repository has an Apache-2.0 license, and the review found no separate grant covering public distribution of the generated GUI in this ESP32-S3 factory firmware. [Generated GUI](https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.43/blob/39154b69667ae35597c326768c9811de727f7e3f/examples/factory/components/ui_bsp/generated/setup_scr_screen.c#L1-L8) · [NXP terms](https://docs.mcuxpresso.nxp.com/guiguider/latest/About/LICENSE.html) |
 | ESP32-S3-Touch-AMOLED-2.41 (V2 hardware only) | factory | Publication skipped. The generated GUI carries an explicit NXP proprietary notice. The upstream repository has an Apache-2.0 license, and the review found no separate grant covering public distribution of the generated GUI in this ESP32-S3 factory firmware. [Generated GUI](https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.41/blob/98d8d3aa6f1dbba71cb7845990a64e7ddf511ff6/examples/factory/components/ui_bsp/generated/setup_scr_screen.c#L1-L8) · [NXP terms](https://docs.mcuxpresso.nxp.com/guiguider/latest/About/LICENSE.html) |
