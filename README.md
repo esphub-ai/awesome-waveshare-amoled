@@ -16,12 +16,14 @@ EspHub projects and firmware examples for Waveshare ESP32 AMOLED series.
 - `waveshare/esp32-s3-touch-amoled-2-16`
 - `waveshare/esp32-s3-touch-amoled-2-41`
 
-## Projects (5)
+## Projects (7)
 
 | Slug | Name | Boards |
 | --- | --- | --- |
 | `amoled-1-43-hello-display` | ESP32-S3-Touch-AMOLED-1.43 Hello Display | `waveshare/esp32-s3-touch-amoled-1-43` |
 | `amoled-1-64-hello-display-v1` | ESP32-S3-Touch-AMOLED-1.64 Hello Display (v1) | `waveshare/esp32-s3-touch-amoled-1-64` |
+| `amoled-1-8-factory-demo-v1` | ESP32-S3-Touch-AMOLED-1.8 Factory Demo (v1) | `waveshare/esp32-s3-touch-amoled-1-8` |
+| `amoled-1-8-factory-demo-v2` | ESP32-S3-Touch-AMOLED-1.8 Factory Demo (v2) | `waveshare/esp32-s3-touch-amoled-1-8` |
 | `amoled-2-41-hello-display-v1` | ESP32-S3-Touch-AMOLED-2.41 Hello Display (v1) | `waveshare/esp32-s3-touch-amoled-2-41` |
 | `i2c-device` | Waveshare ESP32 AMOLED I2C Device Scan | `waveshare/esp32-s3-touch-amoled-1-43`, `waveshare/esp32-s3-touch-amoled-1-64` |
 | `amoled-2-41-rtc-clock` | ESP32-S3-Touch-AMOLED-2.41 RTC Clock | `waveshare/esp32-s3-touch-amoled-2-41` |

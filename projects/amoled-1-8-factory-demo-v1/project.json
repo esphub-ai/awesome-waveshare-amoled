@@ -1,0 +1,13 @@
+{
+  "id": "945a821f-74e5-43f6-9d30-b7ac23c926b6",
+  "name": "ESP32-S3-Touch-AMOLED-1.8 Factory Demo (v1)",
+  "description": "V1 PCB. ESP-Brookesia desktop with Calculator, Draw, Gravitysphere, Clock, Spectrum Analyzer, Music, Gallery, Video, Recorder, Settings and Xiaozhi.",
+  "boards": [
+    "waveshare/esp32-s3-touch-amoled-1-8"
+  ],
+  "tags": [
+    "factory"
+  ],
+  "author_id": "waveshare",
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.8/tree/01fd3200370a4417b257e8a4c185a04ef931342a/firmware/brookesia/original"
+}
