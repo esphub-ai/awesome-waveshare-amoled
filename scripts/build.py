@@ -349,10 +349,6 @@ def build_project(
     app_project = work / "project"
     shutil.copytree(COMMON_APP, app_project)
 
-    dependencies_lock = project_dir / "dependencies.lock"
-    if dependencies_lock.is_file():
-        shutil.copy(dependencies_lock, app_project / "dependencies.lock")
-
     sdkconfig_defaults = app_project / "sdkconfig.defaults"
     with sdkconfig_defaults.open("a", encoding="utf-8") as defaults:
         project_defaults = project_dir / "sdkconfig.defaults"

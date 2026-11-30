@@ -6,6 +6,10 @@ FetchContent_Declare(waveshare_amoled_175
 )
 FetchContent_MakeAvailable(waveshare_amoled_175)
 
+# The component manager stores absolute paths for the upstream local overrides.
+configure_file("${CMAKE_CURRENT_LIST_DIR}/dependencies.lock.in"
+    "${CMAKE_SOURCE_DIR}/dependencies.lock" @ONLY)
+
 set(factory_dir "${waveshare_amoled_175_SOURCE_DIR}/firmware/brookesia")
 set(example_components "${waveshare_amoled_175_SOURCE_DIR}/examples/esp-idf/03_esp-brookesia/components")
 # Give the upstream application component a distinct ESP-IDF component name.
