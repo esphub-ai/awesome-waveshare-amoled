@@ -1,0 +1,189 @@
+diff --git a/examples/factory/components/Settings/CMakeLists.txt b/examples/factory/components/Settings/CMakeLists.txt
+index e584d13..acb6814 100644
+--- a/examples/factory/components/Settings/CMakeLists.txt
++++ b/examples/factory/components/Settings/CMakeLists.txt
+@@ -6,6 +6,7 @@ file(GLOB_RECURSE PROJ_SRCS_CPP ${PROJ_SRC}/*.cpp)
+ idf_component_register(
+     SRCS  ${PROJ_SRCS_C} ${PROJ_SRCS_CPP}
+     INCLUDE_DIRS ${PROJ_SRC}
++    PRIV_REQUIRES eh_agent
+     REQUIRES brookesia_core esp32_s3_touch_amoled_2_06 driver esp_wifi lwip bsp_extra
+              system_status storage_service chat_history esp_system esp_hw_support heap esp_timer
+ )
+diff --git a/examples/factory/components/Settings/ui/WlanPage.cpp b/examples/factory/components/Settings/ui/WlanPage.cpp
+index 75e20ad..24e6911 100644
+--- a/examples/factory/components/Settings/ui/WlanPage.cpp
++++ b/examples/factory/components/Settings/ui/WlanPage.cpp
+@@ -1,3 +1,4 @@
++#include "eh_agent.h"
+ #include "WlanPage.hpp"
+ #include "../Settings.hpp"
+ #include "SettingsUI.hpp"
+@@ -993,7 +994,17 @@ namespace esp_brookesia::apps
+             } else if (command == WorkerCommand::FORGET) {
+                 esp_err_t ret = brookesia::system_status::set_wifi_enabled(false);
+                 if (ret == ESP_OK) {
++                    wifi_config_t previous = {};
++                    const esp_err_t config_result = esp_wifi_get_config(WIFI_IF_STA, &previous);
+                     ret = esp_wifi_restore();
++                    if (ret == ESP_OK && config_result == ESP_OK && previous.sta.ssid[0]) {
++                        char ssid[sizeof(previous.sta.ssid) + 1] = {};
++                        memcpy(ssid, previous.sta.ssid, sizeof(previous.sta.ssid));
++                        const esp_err_t sync = eh_wifi_remove(ssid);
++                        if (sync != ESP_OK && sync != ESP_ERR_NOT_FOUND) {
++                            ESP_UTILS_LOGW("Forget EspHub Wi-Fi network failed: %s", esp_err_to_name(sync));
++                        }
++                    }
+                 }
+                 if (ret == ESP_OK && self->wifi_enabled.load()) {
+                     ret = brookesia::system_status::set_wifi_enabled(true);
+diff --git a/examples/factory/components/system_status/CMakeLists.txt b/examples/factory/components/system_status/CMakeLists.txt
+index d541917..59e9ca8 100644
+--- a/examples/factory/components/system_status/CMakeLists.txt
++++ b/examples/factory/components/system_status/CMakeLists.txt
+@@ -1,6 +1,7 @@
+ idf_component_register(
+     SRCS "system_status.cpp"
+     INCLUDE_DIRS "include"
++    PRIV_REQUIRES eh_agent
+     REQUIRES
+         brookesia_core
+         waveshare__esp32_s3_touch_amoled_2_06
+diff --git a/examples/factory/components/system_status/system_status.cpp b/examples/factory/components/system_status/system_status.cpp
+index 7cc1773..f0f826f 100644
+--- a/examples/factory/components/system_status/system_status.cpp
++++ b/examples/factory/components/system_status/system_status.cpp
+@@ -10,10 +10,12 @@
+ #include <array>
+ #include <atomic>
+ #include <cinttypes>
++#include <cstring>
+ 
+ #include "bsp/esp-bsp.h"
+ #include "driver/i2c_master.h"
+ #include "esp_brookesia.hpp"
++#include "eh_agent.h"
+ #include "esp_event.h"
+ #include "esp_log.h"
+ #include "esp_netif.h"
+@@ -147,8 +149,9 @@ public:
+             return result;
+         }
+ 
+-        bool wifi_enabled = false;
+-        result = loadWifiEnabled(wifi_enabled);
++        const bool imported_network = importHubNetwork();
++        bool wifi_enabled = imported_network;
++        result = loadWifiEnabled(wifi_enabled, imported_network);
+         if (result != ESP_OK) {
+             ESP_LOGW(TAG, "Read persisted Wi-Fi state failed: %s", esp_err_to_name(result));
+             wifi_enabled = false;
+@@ -580,6 +583,31 @@ private:
+         return ESP_OK;
+     }
+ 
++    // ESP-IDF's persistent STA store holds one configuration. Keep a locally
++    // configured network and seed an empty slot from the latest EspHub network.
++    bool importHubNetwork() const
++    {
++        wifi_config_t config = {};
++        if (esp_wifi_get_config(WIFI_IF_STA, &config) != ESP_OK || config.sta.ssid[0]) {
++            return false;
++        }
++
++        eh_wifi_config_t network = {};
++        if (eh_wifi_list(&network, 1) == 0) {
++            return false;
++        }
++
++        memcpy(config.sta.ssid, network.ssid, sizeof(config.sta.ssid));
++        memcpy(config.sta.password, network.password, sizeof(config.sta.password));
++        const esp_err_t result = esp_wifi_set_config(WIFI_IF_STA, &config);
++        memset(&network, 0, sizeof(network));
++        memset(&config, 0, sizeof(config));
++        if (result != ESP_OK) {
++            ESP_LOGW(TAG, "Import EspHub Wi-Fi configuration failed: %s", esp_err_to_name(result));
++        }
++        return result == ESP_OK;
++    }
++
+     esp_err_t tryInitializePmu()
+     {
+         if (pmu_device != nullptr) {
+@@ -677,13 +705,12 @@ private:
+         return ESP_OK;
+     }
+ 
+-    esp_err_t loadWifiEnabled(bool &enabled) const
++    esp_err_t loadWifiEnabled(bool &enabled, bool imported_network) const
+     {
+-        enabled = false;
+         nvs_handle_t handle = 0;
+         esp_err_t result = nvs_open(WIFI_NVS_NAMESPACE, NVS_READONLY, &handle);
+         if (result == ESP_ERR_NVS_NOT_FOUND) {
+-            return ESP_OK;
++            return imported_network ? persistWifiEnabled(enabled) : ESP_OK;
+         }
+         if (result != ESP_OK) {
+             return result;
+@@ -693,7 +720,7 @@ private:
+         result = nvs_get_i32(handle, WIFI_NVS_ENABLED_KEY, &value);
+         nvs_close(handle);
+         if (result == ESP_ERR_NVS_NOT_FOUND) {
+-            return ESP_OK;
++            return imported_network ? persistWifiEnabled(enabled) : ESP_OK;
+         }
+         if (result != ESP_OK) {
+             return result;
+diff --git a/examples/factory/main/CMakeLists.txt b/examples/factory/main/CMakeLists.txt
+index b03431b..a53b5e1 100644
+--- a/examples/factory/main/CMakeLists.txt
++++ b/examples/factory/main/CMakeLists.txt
+@@ -2,6 +2,7 @@ idf_component_register(
+     SRCS "main.cpp"
+     INCLUDE_DIRS "."
+     REQUIRES
++        eh_agent
+         brookesia_app_calculator
+         bsp_extra
+         ButtonTest
+@@ -21,6 +22,7 @@ idf_component_register(
+         system_status
+ )
+ 
++set_source_files_properties(main.cpp PROPERTIES COMPILE_DEFINITIONS "app_main=waveshare_factory_main")
+ target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-missing-field-initializers)
+ 
+ # LVGL 9.5 emits attributes that GCC 14 diagnoses more strictly than earlier
+diff --git a/examples/factory/main/main.cpp b/examples/factory/main/main.cpp
+index 30792c8..e042c6b 100644
+--- a/examples/factory/main/main.cpp
++++ b/examples/factory/main/main.cpp
+@@ -157,18 +157,6 @@ void hide_startup_screen(Phone *phone)
+     startup_display = nullptr;
+ }
+ 
+-esp_err_t init_nvs()
+-{
+-    esp_err_t result = nvs_flash_init();
+-    if (result == ESP_ERR_NVS_NO_FREE_PAGES || result == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+-        result = nvs_flash_erase();
+-        if (result == ESP_OK) {
+-            result = nvs_flash_init();
+-        }
+-    }
+-    return result;
+-}
+-
+ void update_status_bar_clock(lv_timer_t *timer)
+ {
+     auto *phone = static_cast<Phone *>(lv_timer_get_user_data(timer));
+@@ -255,7 +243,7 @@ extern "C" void app_main(void)
+     ESP_UTILS_CHECK_FALSE_EXIT(show_startup_screen(display), "Show startup screen failed");
+ 
+     update_startup_screen("Preparing settings...", 10);
+-    ESP_UTILS_CHECK_ERROR_EXIT(init_nvs(), "Initialize NVS failed");
++    ESP_UTILS_CHECK_ERROR_EXIT(nvs_flash_init(), "Initialize NVS failed");
+     update_startup_screen("Preparing storage...", 20);
+     ESP_UTILS_CHECK_ERROR_EXIT(
+         storage_service_init(), "Initialize SD storage service failed"
