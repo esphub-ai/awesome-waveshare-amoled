@@ -1,7 +1,7 @@
 {
   "id": "3d106247-f3e7-477b-9d29-50f0573bbd37",
   "name": "ESP32-S3-Touch-AMOLED-2.06 Factory Demo",
-  "description": "Official Waveshare ESP-Brookesia factory suite for the 410×502 AMOLED board. Includes Settings, Calculator, DrawPanel, Gallery, MusicPlayer, VideoPlayer, Recorder, Spectrum Analyzer, AIChats, RTC, Board I/O, Vibration Test, Gravitysphere, and a SquareLine demo.",
+  "description": "EspHub port of waveshareteam/ESP32-S3-Touch-AMOLED-2.06 (commit 3de8684c) for Waveshare ESP32-S3-Touch-AMOLED-2.06. Official Waveshare ESP-Brookesia factory suite for the 410×502 AMOLED board. Includes Settings, Calculator, DrawPanel, Gallery, MusicPlayer, VideoPlayer, Recorder, Spectrum Analyzer, AIChats, RTC, Board I/O, Vibration Test, Gravitysphere, and a SquareLine demo.",
   "boards": [
     "waveshare/esp32-s3-touch-amoled-2-06"
   ],

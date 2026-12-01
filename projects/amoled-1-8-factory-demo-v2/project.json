@@ -1,7 +1,7 @@
 {
   "id": "3895b033-1372-46b3-bb63-0cf89d303229",
   "name": "ESP32-S3-Touch-AMOLED-1.8 Factory Demo (v2)",
-  "description": "V2 PCB. ESP-Brookesia desktop with Calculator, Draw, Gravitysphere, Clock, Spectrum Analyzer, Music, Gallery, Video, Recorder, Settings and Xiaozhi.",
+  "description": "EspHub port of waveshareteam/ESP32-S3-Touch-AMOLED-1.8 (commit 01fd3200) for Waveshare ESP32-S3-Touch-AMOLED-1.8. V2 PCB. ESP-Brookesia desktop with Calculator, Draw, Gravitysphere, Clock, Spectrum Analyzer, Music, Gallery, Video, Recorder, Settings and Xiaozhi.",
   "boards": [
     "waveshare/esp32-s3-touch-amoled-1-8"
   ],
