@@ -1,7 +1,7 @@
 {
   "id": "b4929c97-de8e-4822-9aed-1277eb054f8c",
   "name": "ESP32-S3-Touch-AMOLED-1.32 Factory Demo",
-  "description": "Waveshare's factory test firmware with an RGB display test, hardware diagnostics and Wi-Fi scan count, brightness and touch tests, microphone loopback, and playback of the bundled audio sample.",
+  "description": "EspHub port of waveshareteam/ESP32-S3-Touch-AMOLED-1.32 (commit 6a61e11d) for Waveshare ESP32-S3-Touch-AMOLED-1.32. Waveshare's factory test firmware with an RGB display test, hardware diagnostics and Wi-Fi scan count, brightness and touch tests, microphone loopback, and playback of the bundled audio sample.",
   "boards": [
     "waveshare/esp32-s3-touch-amoled-1-32"
   ],

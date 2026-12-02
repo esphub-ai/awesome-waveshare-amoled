@@ -1,7 +1,7 @@
 {
   "id": "2f6f69ee-f01f-4c48-a726-120ad6f579b6",
   "name": "ESP32-S3-AMOLED-1.91 Factory Demo",
-  "description": "Official Waveshare factory firmware with a timer, RGB display test, board information, battery voltage and QMI8658C readings, SD card capacity, and Wi-Fi scanning. Use the BOOT button to navigate the 536 × 240 AMOLED UI.",
+  "description": "EspHub port of waveshareteam/ESP32-S3-AMOLED-1.91 (commit e134d305) for Waveshare ESP32-S3-AMOLED-1.91. Official Waveshare factory firmware with a timer, RGB display test, board information, battery voltage and QMI8658C readings, SD card capacity, and Wi-Fi scanning. Use the BOOT button to navigate the 536 × 240 AMOLED UI.",
   "boards": [
     "waveshare/esp32-s3-amoled-1-91"
   ],

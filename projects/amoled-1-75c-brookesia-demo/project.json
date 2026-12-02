@@ -1,7 +1,7 @@
 {
   "id": "6259ee4f-07dc-44aa-8fbf-d568ce0259f7",
   "name": "ESP32-S3-Touch-AMOLED-1.75C Brookesia Demo",
-  "description": "Waveshare ESP-Brookesia phone-style launcher and SquareLine demo with clock, alarm, call, chat, weather, and music player screens.",
+  "description": "EspHub port of waveshareteam/ESP32-S3-Touch-AMOLED-1.75C (commit 9b295b18) for Waveshare ESP32-S3-Touch-AMOLED-1.75C. Waveshare ESP-Brookesia phone-style launcher and SquareLine demo with clock, alarm, call, chat, weather, and music player screens.",
   "boards": [
     "waveshare/esp32-s3-touch-amoled-1-75c"
   ],

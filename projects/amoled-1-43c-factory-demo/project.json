@@ -1,7 +1,7 @@
 {
   "id": "1c6d5ec1-b13e-4ebd-9016-19352e3ed19a",
   "name": "ESP32-S3-Touch-AMOLED-1.43C Factory Demo",
-  "description": "Waveshare's round-screen factory firmware with Display Test, Settings, Xiaozhi voice chat, Touch Test, Weather, Music, 2048, Mic Test, and Button Test.",
+  "description": "EspHub port of waveshareteam/ESP32-S3-Touch-AMOLED-1.43C (commit 8cea11dd) for Waveshare ESP32-S3-Touch-AMOLED-1.43C. Waveshare's round-screen factory firmware with Display Test, Settings, Xiaozhi voice chat, Touch Test, Weather, Music, 2048, Mic Test, and Button Test.",
   "boards": [
     "waveshare/esp32-s3-touch-amoled-1-43c"
   ],
