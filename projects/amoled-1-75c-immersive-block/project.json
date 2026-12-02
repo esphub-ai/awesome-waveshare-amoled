@@ -1,0 +1,25 @@
+{
+  "id": "98334e3a-2fd5-4927-97aa-6e2964bba0ea",
+  "name": "ESP32-S3-Touch-AMOLED-1.75C Immersive Block",
+  "description": "EspHub port of waveshareteam/ESP32-S3-Touch-AMOLED-1.75C (commit c2f5ee1b) for Waveshare ESP32-S3-Touch-AMOLED-1.75C. Motion-reactive LVGL demo that renders colorful geometric shapes driven by the onboard QMI8658 accelerometer with collision handling and level calibration via the BOOT button.",
+  "boards": [
+    "waveshare/esp32-s3-touch-amoled-1-75c"
+  ],
+  "tags": [
+    "demo"
+  ],
+  "author_id": "waveshare",
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.75C/tree/c2f5ee1bc721417e126f26630eef7ad45d19d56c/examples/esp-idf/04_Immersive_block",
+  "images": [
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    },
+    {
+      "file": "images/tilt-right.png"
+    },
+    {
+      "file": "images/tilt-left.png"
+    }
+  ]
+}

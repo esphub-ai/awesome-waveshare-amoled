@@ -63,8 +63,10 @@ test("repository passes full manifest and entrypoint validation", async () => {
     "amoled-1-43c-factory-demo",
     "amoled-1-64-factory-demo-v2",
     "amoled-1-64-hello-display-v1",
-    "amoled-1-75c-brookesia-demo",
     "amoled-1-75-factory-demo",
+    "amoled-1-75c-brookesia-demo",
+    "amoled-1-75c-immersive-block",
+    "amoled-1-75c-spec-analyzer",
     "amoled-1-8-factory-demo-v1",
     "amoled-1-8-factory-demo-v2",
     "amoled-1-91-factory-demo",
@@ -89,7 +91,7 @@ test("repository passes full manifest and entrypoint validation", async () => {
     }
     assert.equal(p.repo_path, `projects/${p.slug}`);
   }
-  assert.equal(totalTargets, 18);
+  assert.equal(totalTargets, 20);
 });
 
 test("detectImageContentType checks magic headers and extensions", () => {
