@@ -59,10 +59,8 @@ test("repository passes full manifest and entrypoint validation", async () => {
   const expectedSlugs = [
     "amoled-1-32-factory-demo",
     "amoled-1-43-factory-demo",
-    "amoled-1-43-hello-display",
     "amoled-1-43c-factory-demo",
     "amoled-1-64-factory-demo-v2",
-    "amoled-1-64-hello-display-v1",
     "amoled-1-75-factory-demo",
     "amoled-1-75c-brookesia-demo",
     "amoled-1-75c-immersive-block",
@@ -73,11 +71,8 @@ test("repository passes full manifest and entrypoint validation", async () => {
     "amoled-2-06-factory-demo",
     "amoled-2-16-brookesia-demo",
     "amoled-2-41-factory-demo-v2",
-    "amoled-2-41-hello-display-v1",
-    "amoled-2-41-rtc-clock",
-    "i2c-device",
-    "xiaozhi"
-];
+    "xiaozhi",
+  ];
   assert.equal(projects.length, expectedSlugs.length);
   const slugs = projects.map((p) => p.slug);
   for (const expected of expectedSlugs) {
@@ -92,7 +87,7 @@ test("repository passes full manifest and entrypoint validation", async () => {
     }
     assert.equal(p.repo_path, `projects/${p.slug}`);
   }
-  assert.equal(totalTargets, 27);
+  assert.equal(totalTargets, 21);
 });
 
 test("detectImageContentType checks magic headers and extensions", () => {
@@ -106,10 +101,10 @@ test("detectImageContentType checks magic headers and extensions", () => {
 
 test("planBuilds handles initial push, code edits, metadata-only edits, shared inputs, board filter, and tags", async () => {
   const { projects } = await validateRepo();
-  const all = projects.map((p) => ({ slug: p.slug, boards: p.boards }));
+  const all = projects.map((p) => ({ slug: p.slug, boards: p.boards, sync_metadata: p.sync_metadata }));
   const targetCount = all.reduce((count, project) => count + project.boards.length, 0);
   const sha = "a".repeat(40);
-  const sample = all.find((p) => p.slug === "amoled-1-43-hello-display");
+  const sample = all.find((p) => p.slug === "amoled-1-32-factory-demo");
   assert.ok(sample);
 
   const initial = planBuilds({ allProjects: all, changedFiles: null, sha });

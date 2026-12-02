@@ -22,10 +22,8 @@ EspHub projects and firmware examples for Waveshare ESP32 AMOLED series.
 | --- | --- | --- |
 | `amoled-1-32-factory-demo` | ESP32-S3-Touch-AMOLED-1.32 Factory Demo | `waveshare/esp32-s3-touch-amoled-1-32` |
 | `amoled-1-43-factory-demo` | ESP32-S3-Touch-AMOLED-1.43 Factory Demo | `waveshare/esp32-s3-touch-amoled-1-43` |
-| `amoled-1-43-hello-display` | ESP32-S3-Touch-AMOLED-1.43 Hello Display | `waveshare/esp32-s3-touch-amoled-1-43` |
 | `amoled-1-43c-factory-demo` | ESP32-S3-Touch-AMOLED-1.43C Factory Demo | `waveshare/esp32-s3-touch-amoled-1-43c` |
 | `amoled-1-64-factory-demo-v2` | ESP32-S3-Touch-AMOLED-1.64 Factory Demo (V2) | `waveshare/esp32-s3-touch-amoled-1-64` |
-| `amoled-1-64-hello-display-v1` | ESP32-S3-Touch-AMOLED-1.64 Hello Display (v1) | `waveshare/esp32-s3-touch-amoled-1-64` |
 | `amoled-1-75c-brookesia-demo` | ESP32-S3-Touch-AMOLED-1.75C Brookesia Demo | `waveshare/esp32-s3-touch-amoled-1-75c` |
 | `amoled-1-75c-immersive-block` | ESP32-S3-Touch-AMOLED-1.75C Immersive Block | `waveshare/esp32-s3-touch-amoled-1-75c` |
 | `amoled-1-75c-spec-analyzer` | ESP32-S3-Touch-AMOLED-1.75C Spectrum Analyzer | `waveshare/esp32-s3-touch-amoled-1-75c` |
@@ -36,10 +34,7 @@ EspHub projects and firmware examples for Waveshare ESP32 AMOLED series.
 | `amoled-2-06-factory-demo` | ESP32-S3-Touch-AMOLED-2.06 Factory Demo | `waveshare/esp32-s3-touch-amoled-2-06` |
 | `amoled-2-16-brookesia-demo` | ESP32-S3-Touch-AMOLED-2.16 Brookesia Demo | `waveshare/esp32-s3-touch-amoled-2-16` |
 | `amoled-2-41-factory-demo-v2` | ESP32-S3-Touch-AMOLED-2.41 Factory Demo (V2 hardware only) | `waveshare/esp32-s3-touch-amoled-2-41` |
-| `amoled-2-41-hello-display-v1` | ESP32-S3-Touch-AMOLED-2.41 Hello Display (v1) | `waveshare/esp32-s3-touch-amoled-2-41` |
-| `i2c-device` | Waveshare ESP32 AMOLED I2C Device Scan | `waveshare/esp32-s3-touch-amoled-1-43`, `waveshare/esp32-s3-touch-amoled-1-64` |
-| `amoled-2-41-rtc-clock` | ESP32-S3-Touch-AMOLED-2.41 RTC Clock | `waveshare/esp32-s3-touch-amoled-2-41` |
-| `xiaozhi` | [Xiaozhi AI Voice Assistant for AMOLED](https://esphub.ai/projects/f801034c-3835-4ba9-b12d-f8009d270426) | `waveshare/esp32-s3-touch-amoled-1-32`, `waveshare/esp32-s3-touch-amoled-1-43c`, `waveshare/esp32-s3-touch-amoled-1-75`, `waveshare/esp32-s3-touch-amoled-1-75c`, `waveshare/esp32-s3-touch-amoled-1-8`, `waveshare/esp32-s3-touch-amoled-2-06`, `waveshare/esp32-s3-touch-amoled-2-16` |
+| `xiaozhi` | [Xiaozhi AI Voice Assistant for AMOLED](https://esphub.ai/projects/a75642a4-3cf4-4cd9-aace-cf740ed79418) | `waveshare/esp32-s3-touch-amoled-1-32`, `waveshare/esp32-s3-touch-amoled-1-43c`, `waveshare/esp32-s3-touch-amoled-1-75`, `waveshare/esp32-s3-touch-amoled-1-75c`, `waveshare/esp32-s3-touch-amoled-1-8`, `waveshare/esp32-s3-touch-amoled-2-06`, `waveshare/esp32-s3-touch-amoled-2-16` |
 
 ## Return to EspHub Bootloader
 
