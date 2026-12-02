@@ -1,0 +1,25 @@
+{
+  "id": "5ef22b15-c116-4377-ae53-456317625747",
+  "name": "ESP32-S3-Touch-AMOLED-1.75C Spectrum Analyzer",
+  "description": "EspHub port of waveshareteam/ESP32-S3-Touch-AMOLED-1.75C (commit c2f5ee1b) for Waveshare ESP32-S3-Touch-AMOLED-1.75C. Real-time 64-band audio spectrum analyzer using the onboard ES7210 microphones and esp-dsp 1024-point FFT with Hann windowing and peak-hold bars rendered on the 466x466 circular AMOLED display.",
+  "boards": [
+    "waveshare/esp32-s3-touch-amoled-1-75c"
+  ],
+  "tags": [
+    "demo"
+  ],
+  "author_id": "waveshare",
+  "upstream": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.75C/tree/c2f5ee1bc721417e126f26630eef7ad45d19d56c/examples/esp-idf/05_Spec_Analyzer",
+  "images": [
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    },
+    {
+      "file": "images/sweep.png"
+    },
+    {
+      "file": "images/noise.png"
+    }
+  ]
+}
