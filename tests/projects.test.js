@@ -75,7 +75,8 @@ test("repository passes full manifest and entrypoint validation", async () => {
     "amoled-2-41-factory-demo-v2",
     "amoled-2-41-hello-display-v1",
     "amoled-2-41-rtc-clock",
-    "i2c-device"
+    "i2c-device",
+    "xiaozhi"
 ];
   assert.equal(projects.length, expectedSlugs.length);
   const slugs = projects.map((p) => p.slug);
@@ -91,7 +92,7 @@ test("repository passes full manifest and entrypoint validation", async () => {
     }
     assert.equal(p.repo_path, `projects/${p.slug}`);
   }
-  assert.equal(totalTargets, 20);
+  assert.equal(totalTargets, 22);
 });
 
 test("detectImageContentType checks magic headers and extensions", () => {
