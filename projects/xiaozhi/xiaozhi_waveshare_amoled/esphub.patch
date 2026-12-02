@@ -17,6 +17,22 @@ index e245876..f6655d8 100644
  
      char* wakenet_model_name = nullptr;
      char* multinet_model_name = nullptr;
+diff --git a/main/boards/waveshare/amoled_2_06_touch.h b/main/boards/waveshare/amoled_2_06_touch.h
+index 0000000..1111111 100644
+--- a/main/boards/waveshare/amoled_2_06_touch.h
++++ b/main/boards/waveshare/amoled_2_06_touch.h
+@@ -40,10 +40,10 @@ inline esp_err_t AddAmoled206Touch(i2c_master_bus_handle_t bus, gpio_num_t reset
+ 
+         const esp_lcd_panel_io_i2c_config_t io_cfg = {
+             .dev_addr = controller.address,
+-            .scl_speed_hz = 400000,
+             .control_phase_bytes = 1,
+             .lcd_cmd_bits = 8,
+             .flags = {.disable_control_phase = 1},
++            .scl_speed_hz = 400000,
+         };
+         esp_lcd_panel_io_handle_t io = nullptr;
+         ESP_RETURN_ON_ERROR(esp_lcd_new_panel_io_i2c(bus, &io_cfg, &io), tag, "Create touch IO");
 diff --git a/main/main.cc b/main/main.cc
 index f7e8bc3..530f5f5 100755
 --- a/main/main.cc

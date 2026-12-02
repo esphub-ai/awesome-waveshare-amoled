@@ -337,7 +337,12 @@ def build_project(
     if board_id not in manifest.get("boards", []):
         raise SystemExit(f"Project {slug!r} does not declare support for board {board_id!r}")
 
-    partitions_file = project_dir / "partitions.json"
+    flash_partitions_file = project_dir / f"partitions.{board['flash_mb']}mb.json"
+    partitions_file = (
+        flash_partitions_file
+        if flash_partitions_file.is_file()
+        else project_dir / "partitions.json"
+    )
     custom_layout = (
         json.loads(partitions_file.read_text(encoding="utf-8"))
         if partitions_file.is_file()

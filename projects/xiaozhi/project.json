@@ -1,12 +1,17 @@
 {
   "id": "f801034c-3835-4ba9-b12d-f8009d270426",
   "name": "Xiaozhi AI Voice Assistant for AMOLED",
-  "description": "EspHub port of 78/xiaozhi-esp32 (commit 9f0dafb2) for Waveshare ESP32-S3-Touch-AMOLED-1.75C and ESP32-S3-Touch-AMOLED-1.75. Run the Xiaozhi AI voice assistant on the 466x466 round CO5300 QSPI AMOLED display with CST9217 touch, ES8311/ES7210 full-duplex audio, device-side AEC, on-device WakeNet9 wake word, AXP2101 battery management, and WebSocket/MQTT voice streaming. Requires binding the device to a Xiaozhi server account (xiaozhi.me).",
+  "description": "EspHub port of 78/xiaozhi-esp32 (commit 9f0dafb2) for the Waveshare ESP32-S3 Touch AMOLED series (1.32, 1.43C, 1.75, 1.75C, 1.8 V1, 2.06, and 2.16). Run the Xiaozhi AI voice assistant on QSPI AMOLED displays (CO5300/SH8601) with on-device WakeNet9 wake word, ES8311/ES7210 audio (with device-side AEC on dual-codec boards), AXP2101/power management, and WebSocket/MQTT voice streaming. Uses board-matched assets and flash layouts for 8 MB (1.32, 1.43C) and 16/32 MB boards; 1.8 targets V1 (SH8601/FT3168) hardware. Requires binding the device to a Xiaozhi server account (xiaozhi.me).",
   "boards": [
+    "waveshare/esp32-s3-touch-amoled-1-32",
+    "waveshare/esp32-s3-touch-amoled-1-43c",
+    "waveshare/esp32-s3-touch-amoled-1-75",
     "waveshare/esp32-s3-touch-amoled-1-75c",
-    "waveshare/esp32-s3-touch-amoled-1-75"
+    "waveshare/esp32-s3-touch-amoled-1-8",
+    "waveshare/esp32-s3-touch-amoled-2-06",
+    "waveshare/esp32-s3-touch-amoled-2-16"
   ],
-  "upstream": "https://github.com/78/xiaozhi-esp32/tree/9f0dafb2b802bcefcda95ade15c1da41d1f91e27/main/boards/waveshare/esp32-s3-touch-amoled-1.75",
+  "upstream": "https://github.com/78/xiaozhi-esp32/tree/9f0dafb2b802bcefcda95ade15c1da41d1f91e27/main/boards/waveshare",
   "tags": [],
   "author_id": "esphub",
   "images": [
@@ -19,6 +24,12 @@
     },
     {
       "file": "images/standby.png"
+    },
+    {
+      "file": "images/amoled-2-06-rect.png"
+    },
+    {
+      "file": "images/amoled-2-16-squircle.png"
     },
     {
       "file": "images/button-audio-sim.png"
