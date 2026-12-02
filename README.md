@@ -39,7 +39,7 @@ EspHub projects and firmware examples for Waveshare ESP32 AMOLED series.
 | `amoled-2-41-hello-display-v1` | ESP32-S3-Touch-AMOLED-2.41 Hello Display (v1) | `waveshare/esp32-s3-touch-amoled-2-41` |
 | `i2c-device` | Waveshare ESP32 AMOLED I2C Device Scan | `waveshare/esp32-s3-touch-amoled-1-43`, `waveshare/esp32-s3-touch-amoled-1-64` |
 | `amoled-2-41-rtc-clock` | ESP32-S3-Touch-AMOLED-2.41 RTC Clock | `waveshare/esp32-s3-touch-amoled-2-41` |
-| `xiaozhi` | [Xiaozhi AI Voice Assistant for AMOLED](https://esphub.ai/projects/f801034c-3835-4ba9-b12d-f8009d270426) | `waveshare/esp32-s3-touch-amoled-1-75c`, `waveshare/esp32-s3-touch-amoled-1-75` |
+| `xiaozhi` | [Xiaozhi AI Voice Assistant for AMOLED](https://esphub.ai/projects/f801034c-3835-4ba9-b12d-f8009d270426) | `waveshare/esp32-s3-touch-amoled-1-32`, `waveshare/esp32-s3-touch-amoled-1-43c`, `waveshare/esp32-s3-touch-amoled-1-75`, `waveshare/esp32-s3-touch-amoled-1-75c`, `waveshare/esp32-s3-touch-amoled-1-8`, `waveshare/esp32-s3-touch-amoled-2-06`, `waveshare/esp32-s3-touch-amoled-2-16` |
 
 ## Return to EspHub Bootloader
 
@@ -65,7 +65,7 @@ By default a project gets one application slot and a LittleFS `data` partition: 
 }
 ```
 
-- The mutable tail starts at `0x220000`, after the two EspHub Bootloader slots. It holds the `app` slot (`app_slot_size`, a multiple of 64 KiB) followed by up to 15 data partitions in the listed order (sizes are multiples of 4 KiB). The total must fit the smallest declared board: 5.875 MiB on 8 MB, 13.875 MiB on 16 MB and 29.875 MiB on 32 MB boards.
+- The mutable tail starts at `0x220000`, after the two EspHub Bootloader slots. It holds the `app` slot (`app_slot_size`, a multiple of 64 KiB) followed by up to 15 data partitions in the listed order (sizes are multiples of 4 KiB). The total must fit the smallest declared board: 5.875 MiB on 8 MB, 13.875 MiB on 16 MB and 29.875 MiB on 32 MB boards. Multi-board projects spanning flash sizes may also provide an optional flash-size-specific `projects/<slug>/partitions.<flash_mb>mb.json` (for example `partitions.8mb.json`) that overrides `partitions.json` for boards of that flash size.
 - With a custom layout there is no default `data` partition; declare one if the firmware needs it.
 - `"image": true` ships the partition contents with each release. The build runs `idf.py build` and takes the image registered at the partition's offset in `flasher_args.json`, so generate it with `FLASH_IN_PROJECT` (for example `spiffs_create_partition_image(storage <dir> FLASH_IN_PROJECT)`). EspHub writes it as a raw partition image when it installs the release. EspHub does not write image contents to partitions declared without an image.
 

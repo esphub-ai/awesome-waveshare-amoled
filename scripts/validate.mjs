@@ -149,31 +149,28 @@ export function parseDataSubtype(value) {
   return null;
 }
 
-// Optional projects/<slug>/partitions.json: a custom mutable tail made of the app slot
-// followed by up to 15 data partitions, optionally shipped as raw partition images.
-export async function loadPartitionsConfig(slug, dir, boards) {
-  const path = join(dir, "partitions.json");
-  if (!(await fileExists(path))) return undefined;
-  const raw = JSON.parse(await readFile(path, "utf8"));
+// Optional projects/<slug>/partitions.json (and optional per-flash-size overrides
+// partitions.<flash_mb>mb.json): a custom mutable tail made of the app slot followed
+// by up to 15 data partitions, optionally shipped as raw partition images.
+function parsePartitionsObject(slug, fileName, raw, tailBytes) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-    throw Error(`${slug}: partitions.json must be a JSON object`);
+    throw Error(`${slug}: ${fileName} must be a JSON object`);
   }
   for (const key of Object.keys(raw)) {
     if (!allowedPartitionsFileKeys.has(key)) {
-      throw Error(`${slug}: unexpected key in partitions.json: ${key}`);
+      throw Error(`${slug}: unexpected key in ${fileName}: ${key}`);
     }
   }
-  const tailBytes = Math.min(...boards.map(boardTailBytes));
   if (
     !Number.isInteger(raw.app_slot_size) ||
     raw.app_slot_size < appAlignment ||
     raw.app_slot_size % appAlignment !== 0 ||
     raw.app_slot_size > tailBytes
   ) {
-    throw Error(`${slug}: invalid app_slot_size in partitions.json`);
+    throw Error(`${slug}: invalid app_slot_size in ${fileName}`);
   }
   if (!Array.isArray(raw.partitions) || raw.partitions.length > 15) {
-    throw Error(`${slug}: partitions.json partitions must be an array of at most 15 entries`);
+    throw Error(`${slug}: ${fileName} partitions must be an array of at most 15 entries`);
   }
   const seen = new Set(reservedPartitionLabels);
   let total = raw.app_slot_size;
@@ -181,15 +178,15 @@ export async function loadPartitionsConfig(slug, dir, boards) {
   for (let i = 0; i < raw.partitions.length; i++) {
     const entry = raw.partitions[i];
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
-      throw Error(`${slug}: invalid partitions.json partitions[${i}]`);
+      throw Error(`${slug}: invalid ${fileName} partitions[${i}]`);
     }
     for (const key of Object.keys(entry)) {
       if (!allowedPartitionEntryKeys.has(key)) {
-        throw Error(`${slug}: unexpected key partitions[${i}].${key} in partitions.json`);
+        throw Error(`${slug}: unexpected key partitions[${i}].${key} in ${fileName}`);
       }
     }
     if (typeof entry.label !== "string" || !partitionLabelPattern.test(entry.label)) {
-      throw Error(`${slug}: invalid partitions[${i}].label in partitions.json`);
+      throw Error(`${slug}: invalid partitions[${i}].label in ${fileName}`);
     }
     if (seen.has(entry.label)) {
       throw Error(`${slug}: duplicate or reserved partition label ${entry.label}`);
@@ -197,11 +194,11 @@ export async function loadPartitionsConfig(slug, dir, boards) {
     seen.add(entry.label);
     const type = entry.type === undefined ? 1 : entry.type === "data" || entry.type === 1 ? 1 : null;
     if (type !== 1) {
-      throw Error(`${slug}: invalid partitions[${i}].type in partitions.json`);
+      throw Error(`${slug}: invalid partitions[${i}].type in ${fileName}`);
     }
     const subtype = parseDataSubtype(entry.subtype);
     if (subtype === null) {
-      throw Error(`${slug}: invalid partitions[${i}].subtype in partitions.json`);
+      throw Error(`${slug}: invalid partitions[${i}].subtype in ${fileName}`);
     }
     if (
       !Number.isInteger(entry.size) ||
@@ -209,10 +206,10 @@ export async function loadPartitionsConfig(slug, dir, boards) {
       entry.size % sectorSize !== 0 ||
       entry.size > tailBytes
     ) {
-      throw Error(`${slug}: invalid partitions[${i}].size in partitions.json`);
+      throw Error(`${slug}: invalid partitions[${i}].size in ${fileName}`);
     }
     if (entry.image !== undefined && typeof entry.image !== "boolean") {
-      throw Error(`${slug}: invalid partitions[${i}].image in partitions.json`);
+      throw Error(`${slug}: invalid partitions[${i}].image in ${fileName}`);
     }
     total += entry.size;
     partitions.push({
@@ -225,10 +222,54 @@ export async function loadPartitionsConfig(slug, dir, boards) {
   }
   if (total > tailBytes) {
     throw Error(
-      `${slug}: partitions.json tail (${total} bytes) exceeds the ${tailBytes}-byte mutable tail of its smallest board`,
+      `${slug}: ${fileName} tail (${total} bytes) exceeds the ${tailBytes}-byte mutable tail of its smallest board`,
     );
   }
   return { app_slot_size: raw.app_slot_size, partitions };
+}
+
+export async function loadPartitionsConfig(slug, dir, boards) {
+  const defaultPath = join(dir, "partitions.json");
+  const hasDefault = await fileExists(defaultPath);
+  const flashSizes = [...new Set(boards.map((boardId) => {
+    const flashMb = boardFlashMb[boardId];
+    if (!flashMb) throw Error(`Unknown flash size for board ${boardId}`);
+    return flashMb;
+  }))].sort((a, b) => a - b);
+
+  const byFlashMb = {};
+  const fallbackFlashSizes = [];
+  for (const flashMb of flashSizes) {
+    const overrideName = `partitions.${flashMb}mb.json`;
+    const overridePath = join(dir, overrideName);
+    if (await fileExists(overridePath)) {
+      const raw = JSON.parse(await readFile(overridePath, "utf8"));
+      byFlashMb[flashMb] = parsePartitionsObject(
+        slug,
+        overrideName,
+        raw,
+        flashMb * 1024 * 1024 - tailOffset,
+      );
+    } else if (hasDefault) {
+      fallbackFlashSizes.push(flashMb);
+    }
+  }
+
+  const hasOverrides = Object.keys(byFlashMb).length > 0;
+  if (!hasDefault && !hasOverrides) return undefined;
+
+  let defaultConfig;
+  if (hasDefault) {
+    const fallbackTailBytes =
+      fallbackFlashSizes.length > 0
+        ? Math.min(...fallbackFlashSizes) * 1024 * 1024 - tailOffset
+        : Math.min(...boards.map(boardTailBytes));
+    const raw = JSON.parse(await readFile(defaultPath, "utf8"));
+    defaultConfig = parsePartitionsObject(slug, "partitions.json", raw, fallbackTailBytes);
+  }
+
+  if (!hasOverrides) return defaultConfig;
+  return defaultConfig ? { ...defaultConfig, by_flash_mb: byFlashMb } : { by_flash_mb: byFlashMb };
 }
 
 export async function loadProject(slug, { root = repoRoot, allowMissingId = false } = {}) {

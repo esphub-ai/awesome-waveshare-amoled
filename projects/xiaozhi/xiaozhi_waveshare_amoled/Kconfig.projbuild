@@ -87,7 +87,7 @@ config USE_AUDIO_PROCESSOR
 
 config USE_DEVICE_AEC
     bool "Enable Device-Side AEC"
-    default y
+    default n
     depends on USE_AUDIO_PROCESSOR
 
 config USE_SERVER_AEC

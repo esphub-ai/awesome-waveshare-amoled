@@ -92,7 +92,7 @@ test("repository passes full manifest and entrypoint validation", async () => {
     }
     assert.equal(p.repo_path, `projects/${p.slug}`);
   }
-  assert.equal(totalTargets, 22);
+  assert.equal(totalTargets, 27);
 });
 
 test("detectImageContentType checks magic headers and extensions", () => {
@@ -236,6 +236,20 @@ test("loadPartitionsConfig validates custom tail layouts against each board's fl
       ]),
       /exceeds|invalid/,
     );
+
+    const layout8mb = {
+      app_slot_size: 0x360000,
+      partitions: [{ label: "assets", type: "data", subtype: "spiffs", size: 0x280000, image: true }],
+    };
+    await writeFile(join(work, "partitions.8mb.json"), JSON.stringify(layout8mb));
+    const mixed = await loadPartitionsConfig("brookesia", work, [
+      "waveshare/esp32-s3-touch-amoled-1-75",
+      "waveshare/esp32-s3-touch-amoled-1-32",
+    ]);
+    assert.equal(mixed.app_slot_size, 0x600000);
+    assert.equal(mixed.by_flash_mb[8].app_slot_size, 0x360000);
+    assert.equal(mixed.by_flash_mb[8].partitions[0].size, 0x280000);
+    await rm(join(work, "partitions.8mb.json"));
 
     const invalid = [
       { app_slot_size: 0x700001, partitions: [] },
