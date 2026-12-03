@@ -1,5 +1,5 @@
 {
-  "id": "00000000-0000-4000-8000-000000000002",
+  "id": "4bba8893-f4e9-4dbc-8df8-7314de92c111",
   "name": "OpenAI Live Voice Assistant",
   "description": "EspHub port of openai/openai-live-esp32 (commit fdfcc74a) for Waveshare ESP32-S3-Touch-AMOLED-1.75. Standalone round-display voice assistant powered by the OpenAI Live API over WebRTC/Opus with live streaming transcripts and session usage breakdown. Uses EspHub-managed Wi-Fi and stores your OpenAI API key in NVS via http://<device-ip>/ or USB serial (live key sk-...).",
   "boards": [
