@@ -1,0 +1,3 @@
+dependencies:
+  openai_live_round:
+    path: "${EH_PROJECT_DIR}/openai_live_round"
