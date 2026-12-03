@@ -71,6 +71,7 @@ test("repository passes full manifest and entrypoint validation", async () => {
     "amoled-2-06-factory-demo",
     "amoled-2-16-brookesia-demo",
     "amoled-2-41-factory-demo-v2",
+    "openai-live",
     "xiaozhi",
   ];
   assert.equal(projects.length, expectedSlugs.length);
@@ -87,7 +88,7 @@ test("repository passes full manifest and entrypoint validation", async () => {
     }
     assert.equal(p.repo_path, `projects/${p.slug}`);
   }
-  assert.equal(totalTargets, 21);
+  assert.equal(totalTargets, 22);
 });
 
 test("detectImageContentType checks magic headers and extensions", () => {

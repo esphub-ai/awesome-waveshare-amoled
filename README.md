@@ -16,7 +16,7 @@ EspHub projects and firmware examples for Waveshare ESP32 AMOLED series.
 - `waveshare/esp32-s3-touch-amoled-2-16`
 - `waveshare/esp32-s3-touch-amoled-2-41`
 
-## Projects (20)
+## Projects (21)
 
 | Slug | Name | Boards |
 | --- | --- | --- |
@@ -34,6 +34,7 @@ EspHub projects and firmware examples for Waveshare ESP32 AMOLED series.
 | `amoled-2-06-factory-demo` | ESP32-S3-Touch-AMOLED-2.06 Factory Demo | `waveshare/esp32-s3-touch-amoled-2-06` |
 | `amoled-2-16-brookesia-demo` | ESP32-S3-Touch-AMOLED-2.16 Brookesia Demo | `waveshare/esp32-s3-touch-amoled-2-16` |
 | `amoled-2-41-factory-demo-v2` | ESP32-S3-Touch-AMOLED-2.41 Factory Demo (V2 hardware only) | `waveshare/esp32-s3-touch-amoled-2-41` |
+| `openai-live` | OpenAI Live Voice Assistant | `waveshare/esp32-s3-touch-amoled-1-75` |
 | `xiaozhi` | [Xiaozhi AI Voice Assistant for AMOLED](https://esphub.ai/projects/a75642a4-3cf4-4cd9-aace-cf740ed79418) | `waveshare/esp32-s3-touch-amoled-1-32`, `waveshare/esp32-s3-touch-amoled-1-43c`, `waveshare/esp32-s3-touch-amoled-1-75`, `waveshare/esp32-s3-touch-amoled-1-75c`, `waveshare/esp32-s3-touch-amoled-1-8`, `waveshare/esp32-s3-touch-amoled-2-06`, `waveshare/esp32-s3-touch-amoled-2-16` |
 
 ## Return to EspHub Bootloader
